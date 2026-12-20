@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Slot Machine Quiz OSS: 30 domande difficili di corsia con spiegazioni. Crediti virtuali di studio, nessun denaro e nessun premio.">
+<title>Slot Machine Quiz OSS — 30 domande difficili</title>
+<style>
+:root{--bg:#0f172a;--panel:#1e293b;--panel2:#0b1224;--gold:#facc15;--gold2:#ca8a04;--accent:#38bdf8;--ok:#22c55e;--err:#ef4444;--text:#f8fafc;--muted:#cbd5e1;--line:#475569}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;padding:14px;background:radial-gradient(circle at top,#24344f,#020617 65%);color:var(--text);display:flex;justify-content:center;min-height:100vh}
+.cabinet{width:100%;max-width:560px;background:var(--panel);border:4px solid var(--gold);border-radius:22px;padding:18px;box-shadow:0 0 34px rgba(250,204,21,.25);display:flex;flex-direction:column;gap:14px}
+h1{margin:0;text-align:center;font-size:clamp(1.35rem,6vw,1.8rem);color:var(--gold);letter-spacing:.5px}
+.sub{text-align:center;color:var(--muted);margin:-6px 0 0;line-height:1.45}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hud div{background:#020617;border:2px solid #334155;border-radius:12px;padding:9px 6px;text-align:center;font-size:.82rem}
+.hud strong{display:block;color:var(--gold);font-size:1.05rem;margin-top:2px}
+.level{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.level-row{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.bar{height:10px;background:#020617;border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--gold));transition:width .35s}
+.reels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#020617;padding:14px;border-radius:16px;border:3px solid var(--gold2)}
+.reel{height:84px;background:linear-gradient(180deg,#e2e8f0,#fff 45%,#cbd5e1);color:#0f172a;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:2.35rem;box-shadow:inset 0 4px 10px rgba(0,0,0,.35)}
+.reel.spinning{animation:bounce .12s infinite alternate}
+@keyframes bounce{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+button{font:inherit}
+.btn{width:100%;padding:14px;border:0;border-radius:13px;font-weight:900;cursor:pointer}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.spin{background:linear-gradient(180deg,#fde047,#eab308);color:#0f172a;box-shadow:0 4px 0 #a16207;text-transform:uppercase;font-size:1.05rem}
+.spin:active{transform:translateY(3px);box-shadow:0 1px 0 #a16207}
+.spin:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#334155;color:var(--text);border:1px solid var(--line)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toggle{display:flex;align-items:center;gap:9px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px;cursor:pointer}
+.toggle input{width:20px;height:20px;accent-color:var(--gold)}
+.feedback{text-align:center;font-weight:800;min-height:48px;line-height:1.4}
+.timer{display:none;align-items:center;gap:10px}
+.timer.active{display:flex}
+.timer .bar{flex:1;margin:0}
+.quiz{display:none;background:var(--panel2);border:2px solid #334155;border-radius:16px;padding:15px;flex-direction:column;gap:11px}
+.quiz.active{display:flex}
+.cat{font-size:.78rem;text-transform:uppercase;color:var(--accent);font-weight:900;letter-spacing:.6px}
+.q{font-size:1.04rem;line-height:1.5;font-weight:750}
+.options{display:flex;flex-direction:column;gap:9px}
+.opt{width:100%;text-align:left;padding:12px;border-radius:11px;border:1px solid var(--line);background:#1e293b;color:var(--text);cursor:pointer;line-height:1.4}
+.opt:hover:not(:disabled){background:#334155;border-color:var(--accent)}
+.opt.correct{background:rgba(34,197,94,.25);border-color:var(--ok)}
+.opt.wrong{background:rgba(239,68,68,.25);border-color:var(--err)}
+.explain{display:none;background:#111c31;border-left:5px solid var(--gold);border-radius:10px;padding:12px;line-height:1.55}
+.explain.active{display:block}
+.results{display:none;background:var(--panel2);border:2px solid var(--gold2);border-radius:16px;padding:16px;line-height:1.6}
+.results.active{display:block}
+.small{font-size:.88rem;color:var(--muted);line-height:1.5;text-align:center}
+@media(max-width:430px){body{padding:8px}.cabinet{padding:14px;border-width:3px}.hud{grid-template-columns:repeat(2,1fr)}.controls{grid-template-columns:1fr}.reel{height:72px;font-size:2rem}}
+@media(prefers-reduced-motion:reduce){.reel.spinning{animation:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main class="cabinet" aria-labelledby="title">
+  <h1 id="title">🎰 Slot Machine Quiz OSS</h1>
+  <p class="sub"><strong>30 domande difficili</strong> di corsia, con spiegazione. Crediti solo virtuali di studio: niente soldi veri, niente premi, niente gioco d’azzardo.</p>
+
+  <!-- Banner sponsor: placeholder DISATTIVATO. Se un domani verrà attivato, solo home/risultati, mai durante le domande, sempre con dicitura Pubblicità. -->
+  <div data-sponsor-placeholder data-enabled="false" hidden aria-hidden="true">Pubblicità</div>
+
+  <section class="hud" aria-label="Punteggio">
+    <div>Crediti studio<strong id="credits">100</strong></div>
+    <div>Serie<strong id="streak">0</strong></div>
+    <div>Errori<strong id="errors">0</strong></div>
+    <div>Domande<strong id="progress">0/30</strong></div>
+  </section>
+
+  <section class="level" aria-label="Livello">
+    <div class="level-row"><span id="levelName">Livello: Corsista</span><span id="levelNext">Prossimo a 5 esatte</span></div>
+    <div class="bar" aria-hidden="true"><i id="levelBar"></i></div>
+  </section>
+
+  <div class="reels" aria-hidden="true">
+    <div class="reel" id="r1">🩺</div><div class="reel" id="r2">💊</div><div class="reel" id="r3">🏥</div>
+  </div>
+
+  <button class="btn spin" id="spinBtn" type="button">Gira la slot · −10 crediti</button>
+
+  <div class="controls">
+    <label class="toggle"><input type="checkbox" id="timerToggle"> Timer 30 secondi</label>
+    <label class="toggle"><input type="checkbox" id="soundToggle" checked> Suoni</label>
+  </div>
+
+  <div class="timer" id="timerBox" aria-hidden="true">
+    <strong id="timerText">30</strong>
+    <div class="bar"><i id="timerBar"></i></div>
+  </div>
+
+  <p class="feedback" id="feedback" role="status" aria-live="polite">Premi “Gira la slot”: tre simboli uguali fanno jackpot di studio.</p>
+
+  <section class="quiz" id="quizBox" aria-labelledby="qText">
+    <div class="cat" id="qCat"></div>
+    <div class="q" id="qText" tabindex="-1"></div>
+    <div class="options" id="options"></div>
+    <div class="explain" id="explain" aria-live="polite"></div>
+  </section>
+
+  <button class="btn secondary" id="reviewBtn" type="button" disabled>Ripassa gli errori (0)</button>
+  <button class="btn secondary" id="resultsBtn" type="button">Chiudi sessione e vedi risultati</button>
+
+  <section class="results" id="results" aria-live="polite"></section>
+  <p class="small">Allenamento per OSS e futuri OSS. In corsia valgono sempre profilo professionale, piano assistenziale, attribuzione formale e procedure della struttura.</p>
+</main>
+
+<script>
+"use strict";
+const QUESTIONS=[
+{cat:"Igiene · difficile",q:"Hai assistito una persona con sospetta infezione da Clostridioides difficile. Tolti i guanti, cosa fai per l’igiene delle mani?",opts:["Frizione alcolica: basta sempre","Acqua e sapone, perché l’alcol non elimina efficacemente le spore","Solo guanti nuovi al paziente successivo","Acqua senza sapone per 5 secondi"],ans:1,why:"Con spore come C. difficile serve rimozione meccanica con acqua e sapone, oltre a precauzioni da contatto e procedura locale. I guanti non sostituiscono l’igiene delle mani."},
+{cat:"Parametri · difficile",q:"Misuri la pressione con un bracciale troppo piccolo rispetto al braccio. Il valore tende a essere:",opts:["Falsamente più basso","Falsamente più alto","Sempre esatto se ripeti","Non interpretabile solo se il paziente parla"],ans:1,why:"Un bracciale troppo piccolo può sovrastimare la pressione. Servono misura giusta, braccio nudo e appoggiato a livello del cuore, riposo e registrazione corretta."},
+{cat:"Parametri · difficile",q:"Persona anziana: sdraiata 138/78, dopo 2 minuti in piedi 112/66 con vertigini. Cosa fai?",opts:["La fai camminare per abituarla","La metti in sicurezza, la fai sedere/sdraiata e riferisci subito valori e sintomi","Ripeti tra un’ora senza dirlo","Le dai acqua e zucchero in autonomia"],ans:1,why:"Calo di 26 mmHg sistolica e 12 diastolica con sintomi è compatibile con ipotensione ortostatica: sicurezza, stop alla mobilizzazione e riferimento immediato."},
+{cat:"Disfagia · difficile",q:"Durante il pasto la persona non tossisce mai. Questo esclude l’aspirazione?",opts:["Sì, se la saturazione è normale","No: esiste aspirazione silente, contano valutazione, postura, consistenza e segni osservati","Sì, se mangia velocemente","No, ma basta darle acqua a fine pasto"],ans:1,why:"L’assenza di tosse non esclude aspirazione silente. Si segue il piano: postura circa 90° se possibile, consistenza indicata, supervisione e riferimento di voce umida, affanno o calo di saturazione."},
+{cat:"Nutrizione enterale · difficile",q:"Durante alimentazione enterale la persona tossisce, è affannata e desatura. Prima mossa OSS?",opts:["Aumentare la velocità per finire","Sospendere l’infusione se previsto/necessario per sicurezza, metterla in sicurezza e allertare subito l’infermiere","Lavare il sondino con forza","Sdraiata piatta e osservare 30 minuti"],ans:1,why:"Tosse, affanno e desaturazione possono indicare aspirazione o dislocazione: stop, sicurezza, allerta e valutazione infermieristica. Mai forzare lavaggi o riposizionare in autonomia."},
+{cat:"Catetere · difficile",q:"Catetere vescicale: sacca vuota da ore, dolore sovrapubico e agitazione. Cosa controlli senza improvvisare?",opts:["Irrighi il catetere da solo","Controlli pieghe/trazione del tubo e posizione sacca sotto vescica, poi riferisci subito","Svuoti la sacca in alto sopra la vescica","Togli il catetere e aspetti"],ans:1,why:"Prima controlli meccanici semplici e riferimento: possibile ostruzione/ritenzione. Irrigazione, sostituzione o rimozione solo se profilo, formazione, attribuzione e procedura lo coprono."},
+{cat:"Cute · difficile",q:"Tallone arrossato, cute integra, arrossamento che non sbianca alla pressione. Come lo descrivi e riferisci?",opts:["Decubito normale, nessuna azione","Area a rischio/lesione da pressione iniziale: scarico del tallone, osservazione e riferimento","Massaggio energico per riattivare","Crema colorata per coprire"],ans:1,why:"Eritema non sbiancante su cute integra va riconosciuto e riferito; talloni scaricati dal piano. Il massaggio su prominenza ossea arrossata può peggiorare il danno."},
+{cat:"Delirium · difficile",q:"Anziano lucido ieri, oggi confuso, sonnolento a tratti e agitato la sera. Pensiero più corretto?",opts:"È demenza improvvisa da ignorare|Possibile delirium acuto: riferire subito variazione, parametri, idratazione, dolore, farmaci e sicurezza|È solo carattere|Va contenuto subito con sponde e fasce".split("|"),ans:1,why:"Esordio acuto e fluttuante orienta verso delirium, spesso da causa medica. Serve valutazione rapida, ambiente sicuro, orientamento e riferimento dettagliato, non contenzione automatica."},
+{cat:"Glicemia · difficile",q:"Persona sudata, tremante, confusa ma cosciente e deglutisce bene. Glicemia bassa secondo procedura. Cosa è corretto?",opts:["Insulina rapida in autonomia","Allertare infermiere e seguire piano/protocollo per zuccheri rapidi se indicati, poi ricontrollo","Niente per bocca sempre, anche se deglutisce","Solo acqua e riposo"],ans:1,why:"Se cosciente e deglutizione sicura, il protocollo può prevedere carboidrati rapidi e ricontrollo. Se incosciente o deglutizione non sicura: niente per bocca, allerta e vie aeree entro formazione."},
+{cat:"Ictus/TIA · difficile",q:"Bocca storta e parola impastata per 8 minuti, poi tutto passa. Cosa fai?",opts:["Aspetti: se passa non è grave","Allerti subito come possibile TIA/ictus, segni ora di inizio e fine, niente in bocca","Dai aspirina se la trovi","Fai camminare per verificare"],ans:1,why:"Anche sintomi transitori possono essere TIA e precedere un ictus. Tempo, allerta immediata, osservazione e nessun farmaco improvvisato."},
+{cat:"Sepsi · difficile",q:"Febbre, respiro rapido, confusione nuova e urine molto ridotte. Qual è il comportamento OSS più sicuro?",opts:["Diagnosi di sepsi e antibiotico","Riferire con urgenza segni e parametri, monitorare e preparare per valutazione medica/infermieristica","Coperta pesante e controllo domani","Solo antipiretico se in stanza"],ans:1,why:"L’OSS non diagnostica né prescrive, ma riconosce segnali d’allarme e attiva rapidamente la valutazione. Confusione nuova e oliguria sono dati critici da riferire."},
+{cat:"Saturimetria · difficile",q:"Saturimetro segna 84% ma persona tranquilla, mani fredde e smalto scuro. Prima verifica?",opts:["Aumenti ossigeno in autonomia","Controlli sonda, posizione, perfusione/segnale e sintomi, ripeti secondo procedura e riferisci","Ignori perché parla bene","Togli ossigeno per vedere"],ans:1,why:"Segnale scarso, freddo e smalto possono falsare. Si verifica qualità del segnale e clinica, si riferisce; flusso ossigeno non si modifica senza indicazione/piano."},
+{cat:"Isolamento · difficile",q:"Uscendo da stanza in precauzioni da contatto, errore più pericoloso nella rimozione DPI?",opts:["Igiene mani dopo rimozione guanti","Toccare con guanti contaminati maniglia, viso o divisa pulita","Smaltire DPI nel contenitore indicato","Cambiare guanti se rotti"],ans:1,why:"La contaminazione avviene toccando superfici pulite con DPI sporchi. Sequenza e tecnica secondo procedura, smaltimento corretto e igiene mani ai momenti previsti."},
+{cat:"Taglienti · difficile",q:"Ago usato: contenitore taglienti quasi pieno oltre il livello indicato. Cosa fai?",opts:["Reincappucci e spingi dentro","Non reincappucci, non forzi: segnali/sostituisci secondo procedura e smaltisci in sicurezza","Lo metti nel sacco giallo morbido","Lo pieghi per farlo entrare"],ans:1,why:"Mai reincappucciare o comprimere taglienti. Contenitore rigido, chiusura/sostituzione al livello previsto e segnalazione se non disponibile."},
+{cat:"Chemioterapici · difficile",q:"Versamento di farmaco chemioterapico sul pavimento. Sei OSS senza formazione specifica sul kit. Cosa fai?",opts:["Pulisco subito con carta e guanti comuni","Allontano le persone, non tocco, allerto infermiere/team formato e seguo protocollo","Butto tutto nei rifiuti urbani","Uso candeggina a spruzzo vicino ai pazienti"],ans:1,why:"Gli antiblastici richiedono DPI e procedura specifici. Senza formazione/attribuzione: area sicura, allerta e intervento del personale formato."},
+{cat:"Caduta · difficile",q:"Persona cade, si rialza e dice “sto bene”, ma assume anticoagulante. Cosa resta obbligatorio?",opts:["Nessuna segnalazione se cammina","Valutazione/riferimento, osservazione neurologica e registrazione secondo procedura","Doccia calda immediata","Farle fare scale per provare"],ans:1,why:"Con anticoagulante anche trauma apparentemente lieve può avere conseguenze ritardate. Non sollevare da soli se dolore/trauma: valutazione, monitoraggio e documentazione."},
+{cat:"Contenzione · difficile",q:"Sponde alzate e tavolino bloccano una persona confusa che vuole alzarsi. Sono automaticamente “sicurezza”?",opts:["Sì, sempre","No: possono essere contenzione, serve valutazione rischio, alternative, piano e autorizzazione secondo policy","Sì se la famiglia è d’accordo a voce","No solo di notte"],ans:1,why:"Mezzi che limitano libertà/movimento richiedono valutazione, proporzionalità, alternative meno restrittive, piano e regole locali. Le sponde possono anche aumentare rischio di scavalcamento."},
+{cat:"Ruolo OSS · difficile",q:"Infermiere a voce: “Fai tu l’iniezione, sai farla”. Non c’è attribuzione formale né procedura che ti copra. Risposta sicura?",opts:["La faccio: saper fare basta","Collaboro ma non sostituisco: serve profilo, formazione, pianificazione, attribuzione formale e procedura","La faccio se nessuno guarda","La faccio e firmo con nome infermiere"],ans:1,why:"Sapere fare non equivale a essere autorizzati e protetti. Terapia e atti invasivi richiedono cornice formale; in emergenza si allerta e si danno misure base entro formazione."},
+{cat:"Urocoltura · difficile",q:"Urocoltura da catetere a permanenza: campione corretto da dove?",opts:["Dalla sacca di raccolta","Dal port di prelievo disinfettato con tecnica asettica secondo procedura","Dal tubo scollegato a lungo","Da padella con urine vecchie"],ans:1,why:"Mai dalla sacca: contaminazione e crescita batterica. Si usa porta dedicata, disinfezione, tecnica sterile e invio/etichetta corretti."},
+{cat:"Coprocoltura · difficile",q:"Campione feci per ricerca C. difficile: quale scelta è corretta?",opts:["Feci formate con urine vanno bene","Feci non formate, contenitore idoneo, evitare contaminazione e invio rapido secondo laboratorio","Congelare sempre a casa","Aggiungere disinfettante"],ans:1,why:"Per C. difficile servono feci diarroiche/non formate e gestione secondo laboratorio. Contaminazione con urine/WC e ritardi falsano l’esame."},
+{cat:"Tricotomia · difficile",q:"Intervento domani e peli interferiscono col campo. Metodo preferito secondo buone pratiche?",opts:["Rasoio a lama la sera prima","Clipper elettrico monouso vicino all’intervento, solo se necessario e secondo procedura","Crema depilatoria sempre","Nessuna igiene della cute"],ans:1,why:"La tricotomia non è routinaria. Se necessaria, clipper riduce microlesioni rispetto alla lama; tempistica e tecnica da procedura."},
+{cat:"Stomia · difficile",q:"Stomia intestinale diventa violacea/nerastra e dolente. Cosa fai?",opts:["Aspetti il cambio sacca domani","Riferisci con urgenza: possibile sofferenza/ischemia, osserva output e cute","Massaggi la stomia","Metti ghiaccio diretto"],ans:1,why:"Colore scuro/violaceo può indicare compromissione vascolare. Riferimento urgente, niente manovre improvvisate."},
+{cat:"Medicazione · difficile",q:"Medicazione post-operatoria si impregna rapidamente di sangue. Prima azione sicura?",opts:["Rimuovi tutto per guardare da solo","Guanti, pressione/compressione se appropriata e formata, allerta infermiere, parametri e quantità osservata","Aggiungi garze sporche sopra","Fai alzare la persona"],ans:1,why:"Sanguinamento attivo va riferito subito; protezione, compressione entro formazione/procedura, monitoraggio e documentazione. Non esplorare la ferita in autonomia."},
+{cat:"Dolore · difficile",q:"Persona con demenza avanzata non parla: smorfie, gemiti e si protegge l’anca. Valutazione corretta?",opts:["Dolore zero perché non lo dice","Osservi indicatori comportamentali, contesto/movimento e riferisci con scala osservazionale prevista","Sedativo in autonomia","Aspetti che pianga più forte"],ans:1,why:"Nel non verbale il dolore si valuta con comportamento, volto, postura, vocalizzi e risposta al movimento, usando strumenti previsti e riferendo variazioni."},
+{cat:"Disidratazione · difficile",q:"Nell’anziano, quale dato è meno affidabile da solo per disidratazione?",opts:["Urine ridotte e concentrate","Mucose secche","Elasticità cutanea ridotta","Perdita di peso acuta"],ans:2,why:"La cute anziana perde elasticità anche senza disidratazione. Contano insieme mucose, urine, peso, sete, stato mentale, parametri e bilancio idrico."},
+{cat:"Mobilizzazione · difficile",q:"Trasferimento letto-carrozzina in emiplegia: principio più sicuro?",opts:["Tirare dal braccio debole","Carrozzina dal lato forte, freni bloccati, supporto tronco/bacino, mai trazione sul braccio plegico","Carrozzina lontana per farlo camminare","Sollevare sotto ascelle da solo"],ans:1,why:"Si sfrutta il lato forte, si blocca la carrozzina e si protegge spalla/braccio debole. Ausili e numero operatori secondo valutazione e piano."},
+{cat:"Carrozzina · difficile",q:"Discesa ripida con carrozzina manuale e persona pesante: scelta più sicura?",opts:["Scendere veloce in avanti","Valutare percorso/ausilio, controllo lento, eventuale retromarcia secondo tecnica e aiuto, freni e piedi protetti","Lasciare rotolare e fermare sotto","Togliere poggiapiedi in movimento"],ans:1,why:"In discesa serve controllo continuo e tecnica adeguata; se pendenza/peso non sicuri, percorso alternativo o aiuto. Piedi sui poggiapiedi e comunicazione con la persona."},
+{cat:"Fine vita · difficile",q:"Respiro rumoroso da secrezioni in persona morente, famiglia angosciata. Intervento OSS appropriato?",opts:["Aspirazione profonda autonoma ripetuta","Posizionamento laterale se tollerato, igiene cavo orale, presenza/spiegazione e riferimento infermieristico","Grandi quantità d’acqua per bocca","Lasciare sola perché “è normale”"],ans:1,why:"Comfort, posizione, mouth care e comunicazione aiutano; aspirazione e farmaci solo secondo piano/valutazione. La famiglia va sostenuta, non liquidata."},
+{cat:"Privacy · difficile",q:"Collega vuole fotografare una medicazione “interessante” col telefono personale per studio. Cosa fai?",opts:["Va bene se non si vede il volto","No: dati sanitari e immagini solo con autorizzazione, strumenti e procedura; segnala/rifiuta","La mandi solo al gruppo WhatsApp","Copri nome ma lasci tatuaggi e stanza"],ans:1,why:"Foto cliniche sono dati sanitari: consenso/autorizzazione, finalità, strumenti sicuri e policy. Telefono personale e chat private non sono canali sicuri."},
+{cat:"Documentazione · difficile",q:"Quale nota OSS è più professionale dopo un rifiuto del pasto?",opts:["“Paziente capriccioso, non vuole niente”","“Ore 12:30 rifiuta pasto, riferisce nausea, assunti 50 ml acqua secondo piano; riferito a infermiere”","“Tutto bene”","“Forse ha mangiato”"],ans:1,why:"Documentazione oggettiva: ora, fatti osservati, quantità, sintomi riferiti, azioni e a chi è stato comunicato. Niente giudizi o supposizioni."}
+];
+const LEVELS=[{n:"Corsista",at:0},{n:"OSS in corsia",at:5},{n:"Pro di corsia",at:10},{n:"Killer d’esame",at:18},{n:"Leggenda OSS",at:25}];
+const SYMBOLS=["🩺","💊","🏥","🧤","📋","🚑"];
+let credits=100,streak=0,errors=0,correctTotal=0,slotCorrect=0,answered=0,awaiting=false,deck=[],errorQueue=[],current=null,currentMode="slot",jackpot=false,timerId=null,timeLeft=30,locked=false;
+const $=id=>document.getElementById(id);
+const reels=[$("r1"),$("r2"),$("r3")];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newDeck(){deck=shuffle(QUESTIONS.map((_,i)=>i))}
+newDeck();
+function level(){let cur=LEVELS[0],next=null;for(const l of LEVELS){if(correctTotal>=l.at)cur=l;else{next=l;break}}return{cur,next}}
+function hud(){
+ $("credits").textContent=credits;$("streak").textContent=streak;$("errors").textContent=errors;
+ $("progress").textContent=Math.min(answered,30)+"/30";
+ const{cur,next}=level();$("levelName").textContent="Livello: "+cur.n;
+ $("levelNext").textContent=next?`Prossimo a ${next.at} esatte`:"Livello massimo";
+ const pct=next?((correctTotal-cur.at)/(next.at-cur.at))*100:100;$("levelBar").style.width=Math.max(0,Math.min(100,pct))+"%";
+ $("reviewBtn").disabled=errorQueue.length===0||locked||awaiting;
+ $("reviewBtn").textContent=`Ripassa gli errori (${errorQueue.length})`;
+}
+function beep(f=440,d=.08,type="square"){if(!$("soundToggle").checked)return;try{const C=window.AudioContext||window.webkitAudioContext,ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(ctx.destination);o.start();setTimeout(()=>{o.stop();ctx.close()},d*1000)}catch(e){}}
+function stopTimer(){clearInterval(timerId);timerId=null;$("timerBox").classList.remove("active")}
+function startTimer(){
+ stopTimer();if(!$("timerToggle").checked)return;
+ timeLeft=30;$("timerBox").classList.add("active");$("timerText").textContent=timeLeft;$("timerBar").style.width="100%";
+ timerId=setInterval(()=>{timeLeft--;$("timerText").textContent=Math.max(0,timeLeft);$("timerBar").style.width=(timeLeft/30*100)+"%";if(timeLeft<=0){stopTimer();answer(-1,null,true)}},1000);
+}
+function showQuestion(q,mode){
+ current=q;currentMode=mode;locked=false;awaiting=true;$("spinBtn").disabled=true;
+ $("qCat").textContent=q.cat+(mode==="review"?" · ripasso errori":"")+(jackpot&&mode==="slot"?" · JACKPOT ×2":"");
+ $("qText").textContent=q.q;$("explain").className="explain";$("explain").textContent="";
+ const opts=q.opts.map((text,i)=>({text,ok:i===q.ans}));
+ const box=$("options");box.innerHTML="";
+ shuffle(opts).forEach(o=>{const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=o.text;b.dataset.ok=o.ok?"1":"0";b.onclick=()=>answer(o.ok?1:0,b,false);box.appendChild(b)});
+ $("quizBox").classList.add("active");$("feedback").textContent=mode==="review"?"Ripasso: rispondi senza costo, rinforza la memoria.":"Domanda difficile: scegli la mossa più sicura in corsia.";
+ hud();$("qText").focus({preventScroll:true});startTimer();
+}
+function spin(){
+ if(locked||awaiting)return;
+ if(credits<10){credits+=50;$("feedback").textContent="Bonus studio +50 crediti virtuali. Nessun denaro coinvolto."}
+ credits-=10;locked=true;$("spinBtn").disabled=true;$("quizBox").classList.remove("active");stopTimer();hud();
+ jackpot=Math.random()<0.15;
+ const finalSymbol=SYMBOLS[Math.floor(Math.random()*SYMBOLS.length)];
+ reels.forEach(r=>r.classList.add("spinning"));$("feedback").textContent="Giro in corso…";
+ let ticks=0;const iv=setInterval(()=>{
+   reels.forEach(r=>r.textContent=SYMBOLS[Math.floor(Math.random()*SYMBOLS.length)]);
+   beep(280+ticks*25,.05,"triangle");ticks++;
+   if(ticks>=10){clearInterval(iv);reels.forEach(r=>r.classList.remove("spinning"));
+     if(jackpot){reels.forEach(r=>r.textContent=finalSymbol);credits+=50;$("feedback").textContent="🎉 JACKPOT di studio: +50 crediti virtuali e domanda con premio doppio!";beep(880,.18,"sine")}
+     if(deck.length===0)newDeck();
+     const idx=deck.pop();hud();showQuestion(QUESTIONS[idx],"slot");
+   }
+ },90);
+}
+function answer(result,btn,timeout){
+ if(!current||!awaiting)return;
+ awaiting=false;
+ stopTimer();locked=true;
+ const buttons=[...$("options").querySelectorAll(".opt")];buttons.forEach(b=>{b.disabled=true;if(b.dataset.ok==="1")b.classList.add("correct")});
+ const isCorrect=result===1;
+ if(btn&&!isCorrect)btn.classList.add("wrong");
+ if(currentMode==="slot")answered++;
+ if(isCorrect){
+   streak++;correctTotal++;if(currentMode==="slot")slotCorrect++;
+   let reward=currentMode==="review"?5:(25+level().cur.at);
+   if(jackpot&&currentMode==="slot")reward*=2;
+   credits+=reward;
+   $("feedback").textContent=`✅ Esatto! +${reward} crediti studio.`;
+   beep(660,.12,"sine");setTimeout(()=>beep(880,.15,"sine"),120);
+   if(currentMode==="review")errorQueue=errorQueue.filter(q=>q!==current);
+ }else{
+   streak=0;errors++;
+   $("feedback").textContent=timeout?"⏰ Tempo scaduto. Leggi la spiegazione: è lì che si impara.":"❌ Sbagliato. La spiegazione sotto vale più dei crediti.";
+   beep(180,.25,"sawtooth");
+   if(!errorQueue.includes(current))errorQueue.push(current);
+ }
+ $("explain").innerHTML="<strong>Spiegazione:</strong> "+current.why;
+ $("explain").classList.add("active");
+ jackpot=false;$("spinBtn").disabled=false;locked=false;hud();
+ if(answered>=30&&currentMode==="slot")showResults();
+}
+function review(){
+ if(errorQueue.length===0||locked)return;
+ jackpot=false;showQuestion(errorQueue[0],"review");
+}
+function showResults(){
+ const acc=answered?Math.round((slotCorrect/answered)*100):0;
+ $("results").innerHTML=`<h2>Risultati sessione</h2>
+ <p>Domande affrontate: <strong>${answered}/30</strong><br>
+ Risposte esatte totali: <strong>${correctTotal}</strong><br>
+ Errori registrati: <strong>${errors}</strong><br>
+ Precisione sulle domande slot: <strong>${acc}%</strong><br>
+ Livello: <strong>${level().cur.n}</strong><br>
+ Errori ancora da ripassare: <strong>${errorQueue.length}</strong></p>
+ <p>Prossima mossa da numeri uno: ripassa gli errori finché la spiegazione diventa automatica.</p>
+ <!-- Banner sponsor risultati: placeholder DISATTIVATO, nessuna pubblicità attiva. -->
+ <div data-sponsor-placeholder data-enabled="false" hidden aria-hidden="true">Pubblicità</div>`;
+ $("results").classList.add("active");$("results").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("spinBtn").addEventListener("click",spin);
+$("reviewBtn").addEventListener("click",review);
+$("resultsBtn").addEventListener("click",showResults);
+hud();
+</script>
+</body>
+</html>
