@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Slot Machine Quiz OSS: 100 domande difficili di corsia con spiegazioni. Crediti virtuali di studio, nessun denaro e nessun premio.">
+<meta name="description" content="Slot Machine Quiz OSS: 100 domande difficili di corsia con spiegazioni, classifica online facoltativa e premio premium settimanale. Nessun denaro in palio.">
 <title>Slot Machine Quiz OSS — 100 domande difficili</title>
 <style>
 :root{--bg:#0f172a;--panel:#1e293b;--panel2:#0b1224;--gold:#facc15;--gold2:#ca8a04;--accent:#38bdf8;--ok:#22c55e;--err:#ef4444;--text:#f8fafc;--muted:#cbd5e1;--line:#475569}
@@ -50,6 +50,19 @@ button{font:inherit}
 .explain.active{display:block}
 .results{display:none;background:var(--panel2);border:2px solid var(--gold2);border-radius:16px;padding:16px;line-height:1.6}
 .results.active{display:block}
+.leaderboard{display:none;background:var(--panel2);border:2px solid var(--accent);border-radius:16px;padding:16px;line-height:1.55}
+.leaderboard.active{display:block}
+.leaderboard h2{margin:0 0 8px;color:var(--gold);font-size:1.25rem}
+.leaderboard label{display:block;font-weight:800;margin:12px 0 6px}
+.leaderboard input[type=text]{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#020617;color:var(--text);font:inherit}
+.leaderboard .btn{margin-top:10px}
+.leaderboard ol{margin:10px 0;padding-left:28px}
+.leaderboard li{padding:5px 0;border-bottom:1px solid #334155}
+.leaderboard li:last-child{border-bottom:0}
+.lb-row{display:flex;justify-content:space-between;gap:12px}
+.lb-score{color:var(--gold);font-weight:900;white-space:nowrap}
+.lb-status{min-height:24px;color:var(--muted)}
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
 .small{font-size:.88rem;color:var(--muted);line-height:1.5;text-align:center}
 @media(max-width:430px){body{padding:8px}.cabinet{padding:14px;border-width:3px}.hud{grid-template-columns:repeat(2,1fr)}.controls{grid-template-columns:1fr}.reel{height:72px;font-size:2rem}}
 @media(prefers-reduced-motion:reduce){.reel.spinning{animation:none}.bar i{transition:none}}
@@ -58,7 +71,7 @@ button{font:inherit}
 <body>
 <main class="cabinet" aria-labelledby="title">
   <h1 id="title">🎰 Slot Machine Quiz OSS</h1>
-  <p class="sub"><strong>Archivio 100 domande difficili</strong> di corsia: ogni partita ne pesca 10 random senza ripetizioni, con spiegazione. Crediti solo virtuali di studio: niente soldi veri, niente premi, niente gioco d’azzardo.</p>
+  <p class="sub"><strong>Archivio 100 domande difficili</strong> di corsia: ogni partita ne pesca 10 random senza ripetizioni, con spiegazione. Crediti solo virtuali di studio: niente soldi veri e niente gioco d’azzardo. A fine partita puoi entrare in classifica per il premio premium settimanale.</p>
 
   <!-- Banner sponsor: placeholder DISATTIVATO. Se un domani verrà attivato, solo home/risultati, mai durante le domande, sempre con dicitura Pubblicità. -->
   <div data-sponsor-placeholder data-enabled="false" hidden aria-hidden="true">Pubblicità</div>
@@ -106,7 +119,22 @@ button{font:inherit}
   <button class="btn secondary" id="resultsBtn" type="button">Chiudi sessione e vedi risultati</button>
 
   <section class="results" id="results" aria-live="polite"></section>
-  <p class="small">Progressi ed errori salvati solo su questo telefono, nessun account. Allenamento per OSS e futuri OSS. In corsia valgono sempre profilo professionale, piano assistenziale, attribuzione formale e procedure della struttura.</p>
+
+  <section class="leaderboard" id="leaderboardBox" aria-labelledby="leaderboardTitle">
+    <h2 id="leaderboardTitle">🏆 Classifica online</h2>
+    <p id="leaderboardScore"></p>
+    <label for="nicknameInput">Nickname facoltativo</label>
+    <input id="nicknameInput" type="text" maxlength="20" autocomplete="nickname" placeholder="Es. OSS di corsia" aria-describedby="leaderboardPrivacy leaderboardStatus">
+    <input class="hp" id="nicknameTrap" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn spin" id="submitScoreBtn" type="button">Invia punteggio in classifica</button>
+    <button class="btn secondary" id="refreshLeaderboardBtn" type="button">Aggiorna top 20</button>
+    <p class="lb-status" id="leaderboardStatus" role="status" aria-live="polite"></p>
+    <ol id="leaderboardList" aria-label="Primi 20 in classifica"></ol>
+    <p class="small" id="leaderboardPrivacy">Privacy minima: solo se premi “Invia” vengono trasmessi nickname, punteggio e livello. Niente nome reale, email, account o dati sanitari. Non usare dati personali nel nickname.</p>
+    <p class="small">⭐ Premio premium settimanale: il primo classificato verificato vince l’accesso premium gratuito per il periodo indicato dalla Pagina. Niente soldi veri, un premio per persona; punteggi anomali, duplicati o nickname offensivi possono essere esclusi.</p>
+  </section>
+
+  <p class="small">Progressi ed errori salvati solo su questo telefono, nessun account. La classifica è facoltativa. Allenamento per OSS e futuri OSS. In corsia valgono sempre profilo professionale, piano assistenziale, attribuzione formale e procedure della struttura.</p>
 </main>
 
 <script>
@@ -222,6 +250,10 @@ const AIDS=[{icon:"🛡️",label:"Scudo errore",kind:"shield"},{icon:"⏳",labe
 QUESTIONS.forEach((q,i)=>{if(!q.id)q.id="oss-"+String(i+1).padStart(3,"0")});
 let credits=100,streak=0,errors=0,correctTotal=0,slotCorrect=0,answered=0,awaiting=false,errorQueue=[],current=null,currentMode="slot",jackpot=false,timerId=null,timeLeft=30,locked=false;
 let sessionQueue=[],sessionTotal=10,sessionDone=0,shield=0,combo=1,currentAid=null,currentChallenge=null,dailyQueue=[],dailyDoneCount=0;
+let bestStreak=0,sessionStartedAt=null,sessionSubmitted=false,leaderboardLoading=false;
+const LEADERBOARD_API="https://slot-machine-quiz-leaderboard.iloverocknroll1.workers.dev";
+const LEADERBOARD_CACHE_KEY="slotOssLeaderboardCacheV1";
+const LEADERBOARD_LAST_SUBMIT_KEY="slotOssLeaderboardLastSubmitV1";
 const $=id=>document.getElementById(id);
 const reels=[$("r1"),$("r2"),$("r3")];
 const STORE_KEY="slotOss100v1";
@@ -242,7 +274,7 @@ function buildSession(){
  due.forEach(q=>counts[areaOf(q)]=(counts[areaOf(q)]||0)+1);
  for(const q of pool){if(picked.length>=10)break;const a=areaOf(q);if((counts[a]||0)>=2)continue;picked.push(q);counts[a]=(counts[a]||0)+1}
  for(const q of pool){if(picked.length>=10)break;if(!picked.includes(q))picked.push(q)}
- sessionQueue=shuffle(picked);sessionTotal=10;sessionDone=0;answered=0;slotCorrect=0;
+ sessionQueue=shuffle(picked);sessionTotal=10;sessionDone=0;answered=0;slotCorrect=0;bestStreak=0;sessionStartedAt=null;sessionSubmitted=false;
 }
 buildSession();
 function level(){let cur=LEVELS[0],next=null;for(const l of LEVELS){if(correctTotal>=l.at)cur=l;else{next=l;break}}return{cur,next}}
@@ -287,6 +319,7 @@ function spin(){
  if(locked||awaiting)return;
  if(sessionQueue.length===0)buildSession();
  if(credits<10){credits+=50;$("feedback").textContent="Bonus studio +50 crediti virtuali. Nessun denaro coinvolto."}
+ if(sessionDone===0&&!sessionStartedAt)sessionStartedAt=Date.now();
  credits-=10;locked=true;$("spinBtn").disabled=true;$("quizBox").classList.remove("active");stopTimer();hud();
  const nextQ=sessionQueue[sessionQueue.length-1];
  currentChallenge=CHALLENGES[Math.floor(Math.random()*CHALLENGES.length)];
@@ -332,7 +365,7 @@ function answer(result,btn,timeout){
  if(currentMode==="slot"){answered++;sessionDone++}
  if(currentMode==="daily")dailyDoneCount++;
  if(isCorrect){
-   streak++;correctTotal++;if(currentMode==="slot")slotCorrect++;
+   streak++;if(currentMode==="slot")bestStreak=Math.max(bestStreak,streak);correctTotal++;if(currentMode==="slot")slotCorrect++;
    combo=streak>=10?3:streak>=5?2:streak>=3?2:1;
    let reward=currentMode==="review"?5:(25+level().cur.at)*combo;
    if(jackpot&&currentMode==="slot")reward*=2;
@@ -367,6 +400,97 @@ function review(){
  const q=errorQueue[0]||dueErrors()[0];if(!q)return;
  jackpot=false;currentAid=null;currentChallenge=null;showQuestion(q,"review");
 }
+function leaderboardScore(){return Math.max(0,Math.min(1100,slotCorrect*100+bestStreak*10))}
+function cleanNickname(value){
+ const nickname=String(value||"").normalize("NFKC").replace(/\s+/g," ").trim();
+ if(nickname.length<2||nickname.length>20)return "";
+ if(!/^[\p{L}\p{N} _.\-]+$/u.test(nickname))return "";
+ if(/https?:|www\.|@|casino|bet|slot\s*money/i.test(nickname))return "";
+ return nickname;
+}
+function renderLeaderboard(scores){
+ const list=$("leaderboardList");list.innerHTML="";
+ const rows=Array.isArray(scores)?scores.slice(0,20):[];
+ if(!rows.length){
+   const li=document.createElement("li");li.textContent="Nessun punteggio ancora: puoi essere il primo.";list.appendChild(li);return;
+ }
+ rows.forEach(row=>{
+   const li=document.createElement("li");
+   const wrap=document.createElement("div");wrap.className="lb-row";
+   const name=document.createElement("span");
+   const nickname=cleanNickname(row&&row.nickname)||"OSS anonimo";
+   const lvl=LEVELS.some(l=>l.n===(row&&row.level))?row.level:"";
+   name.textContent=nickname+(lvl?" · "+lvl:"");
+   const score=document.createElement("span");score.className="lb-score";
+   const value=Number(row&&row.score);
+   score.textContent=Number.isFinite(value)?String(Math.max(0,Math.min(1100,Math.round(value)))):"—";
+   wrap.append(name,score);li.appendChild(wrap);list.appendChild(li);
+ });
+}
+function cachedLeaderboard(){
+ try{const data=JSON.parse(localStorage.getItem(LEADERBOARD_CACHE_KEY));return data&&Array.isArray(data.scores)?data:null}catch(e){return null}
+}
+async function fetchLeaderboard(path,options){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),8000);
+ try{
+   const response=await fetch(LEADERBOARD_API+path,{...options,signal:controller.signal,headers:{Accept:"application/json",...(options&&options.headers?options.headers:{})}});
+   const data=await response.json().catch(()=>null);
+   if(!response.ok||!data||data.ok===false)throw new Error("leaderboard_http_"+response.status);
+   return data;
+ }finally{clearTimeout(timeout)}
+}
+async function loadLeaderboard(){
+ if(leaderboardLoading)return;
+ leaderboardLoading=true;$("refreshLeaderboardBtn").disabled=true;
+ $("leaderboardStatus").textContent="Carico la top 20…";
+ try{
+   const data=await fetchLeaderboard("/api/leaderboard?limit=20",{method:"GET"});
+   const scores=Array.isArray(data.scores)?data.scores:[];
+   renderLeaderboard(scores);
+   try{localStorage.setItem(LEADERBOARD_CACHE_KEY,JSON.stringify({scores:scores.slice(0,20),savedAt:Date.now()}))}catch(e){}
+   $("leaderboardStatus").textContent="Classifica aggiornata.";
+ }catch(e){
+   const cached=cachedLeaderboard();
+   if(cached){renderLeaderboard(cached.scores);$("leaderboardStatus").textContent="Sei offline o il servizio non risponde: mostro l’ultima classifica salvata su questo telefono."}
+   else{$("leaderboardList").innerHTML="";$("leaderboardStatus").textContent="Classifica non raggiungibile ora. Puoi giocare lo stesso e riprovare più tardi."}
+ }finally{leaderboardLoading=false;$("refreshLeaderboardBtn").disabled=false}
+}
+function updateLeaderboardPanel(){
+ const complete=sessionDone>=10;
+ const score=leaderboardScore();
+ $("leaderboardScore").innerHTML=complete?`Punteggio partita: <strong>${score}</strong> · Livello: <strong>${level().cur.n}</strong><br><span class="small">100 punti per risposta esatta + 10 per la serie migliore. Invio facoltativo, una volta per partita.</span>`:`Completa le 10 domande della partita per inviare il punteggio. Progresso: <strong>${sessionDone}/10</strong>.`;
+ $("submitScoreBtn").disabled=!complete||sessionSubmitted;
+ $("submitScoreBtn").textContent=sessionSubmitted?"Punteggio già inviato":"Invia punteggio in classifica";
+ $("leaderboardBox").classList.add("active");
+}
+async function submitLeaderboardScore(){
+ const status=$("leaderboardStatus");
+ if(sessionSubmitted){status.textContent="Punteggio già inviato per questa partita.";return}
+ if(sessionDone<10){status.textContent="Completa prima le 10 domande della partita.";return}
+ if($("nicknameTrap").value){status.textContent="Invio non accettato.";return}
+ const nickname=cleanNickname($("nicknameInput").value);
+ if(!nickname){status.textContent="Scegli un nickname di 2-20 caratteri: lettere, numeri, spazi, punto, trattino o underscore. Niente link o dati personali.";$("nicknameInput").focus();return}
+ const elapsed=sessionStartedAt?Date.now()-sessionStartedAt:0;
+ if(elapsed<30000){status.textContent="Partita troppo rapida per essere verificata: il punteggio non è stato inviato.";return}
+ let lastSubmit=0;try{lastSubmit=Number(localStorage.getItem(LEADERBOARD_LAST_SUBMIT_KEY))||0}catch(e){}
+ if(Date.now()-lastSubmit<60000){status.textContent="Aspetta un minuto prima di inviare un altro punteggio.";return}
+ const score=leaderboardScore();
+ const lvl=level().cur.n;
+ if(!Number.isInteger(score)||score<0||score>1100||!LEVELS.some(l=>l.n===lvl)){status.textContent="Punteggio non valido: invio annullato.";return}
+ $("submitScoreBtn").disabled=true;status.textContent="Invio punteggio…";
+ try{
+   await fetchLeaderboard("/api/scores",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nickname,score,level:lvl})});
+   sessionSubmitted=true;
+   try{localStorage.setItem(LEADERBOARD_LAST_SUBMIT_KEY,String(Date.now()))}catch(e){}
+   status.textContent="Punteggio inviato. Aggiorno la classifica…";
+   updateLeaderboardPanel();
+   await loadLeaderboard();
+ }catch(e){
+   $("submitScoreBtn").disabled=false;
+   status.textContent="Invio non riuscito: sei offline o il servizio non risponde. Il punteggio resta sul telefono, riprova più tardi.";
+ }
+}
 function showResults(isDaily){
  const acc=answered?Math.round((slotCorrect/answered)*100):0;
  $("results").innerHTML=`<h2>${isDaily?"Sfida del giorno completata":"Risultati sessione"}</h2>
@@ -377,8 +501,13 @@ function showResults(isDaily){
  Errori da ripassare: <strong>${Object.keys(store.errors).length}</strong></p>
  <p>Archivio 100 domande: ogni partita ne pesca 10 senza ripetizioni. Ripassa gli errori finché la spiegazione diventa automatica.</p>
  <div data-sponsor-placeholder data-enabled="false" hidden aria-hidden="true">Pubblicità</div>`;
- $("results").classList.add("active");$("results").scrollIntoView({behavior:"smooth",block:"nearest"});
+ $("results").classList.add("active");
+ updateLeaderboardPanel();
+ loadLeaderboard();
+ $("results").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
+$("submitScoreBtn").addEventListener("click",submitLeaderboardScore);
+$("refreshLeaderboardBtn").addEventListener("click",loadLeaderboard);
 $("spinBtn").addEventListener("click",spin);
 $("reviewBtn").addEventListener("click",review);
 $("resultsBtn").addEventListener("click",()=>showResults(false));
