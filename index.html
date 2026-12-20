@@ -1,789 +1,247 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Slot Machine Quiz OSS - Con Suoni</title>
-  <meta name="description" content="Quiz OSS con slot machine, suoni e classifica locale">
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Press Start 2P', Arial, sans-serif;
-      background: linear-gradient(180deg, #111, #000033);
-      color: #fff;
-      min-height: 100vh;
-      margin: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      position: relative;
-    }
-    .stars { 
-      position: absolute; 
-      top: 0; 
-      left: 0; 
-      width: 100%; 
-      height: 100%; 
-      pointer-events: none; 
-    }
-    #game { 
-      text-align: center; 
-      width: 90vw; 
-      max-width: 700px; 
-      position: relative; 
-      z-index: 1;
-    }
-    #startScreen h1 { 
-      font-size: 2em; 
-      text-shadow: 0 0 10px cyan, 0 0 20px magenta, 0 0 40px yellow;
-      animation: titlePulse 2s infinite alternate;
-    }
-    @keyframes titlePulse {
-      0% { text-shadow: 0 0 10px cyan, 0 0 20px magenta, 0 0 40px yellow; }
-      100% { text-shadow: 0 0 20px cyan, 0 0 30px magenta, 0 0 50px yellow; }
-    }
-    button {
-      padding: 12px 25px; 
-      margin: 10px; 
-      font-size: 14px; 
-      cursor: pointer; 
-      border-radius: 5px; 
-      border: none;
-      font-family: 'Press Start 2P', Arial, sans-serif; 
-      background: #232323; 
-      color: gold;
-      transition: all 0.2s;
-    }
-    button:enabled:hover { 
-      transform: scale(1.08); 
-      box-shadow: 0 0 12px gold; 
-    }
-    button:disabled { 
-      opacity: 0.5; 
-      cursor: not-allowed; 
-    }
-    .correct { 
-      background-color: green !important; 
-      animation: correctGlow 0.6s infinite alternate;
-    }
-    .wrong { 
-      background-color: red !important;
-      animation: wrongShake 0.5s;
-    }
-    @keyframes correctGlow {
-      0% { box-shadow: 0 0 5px green; }
-      100% { box-shadow: 0 0 25px lime; }
-    }
-    @keyframes wrongShake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-5px); }
-      75% { transform: translateX(5px); }
-    }
-    #quizScreen, #gameOverScreen { 
-      opacity: 0; 
-      display: none; 
-    }
-    #timer { 
-      font-size: 18px; 
-      margin-bottom: 10px;
-      color: gold;
-    }
-    #score, #combo { 
-      font-size: 16px; 
-      margin-top: 10px;
-    }
-    #combo {
-      color: lime;
-      font-weight: bold;
-    }
-    #progressBar { 
-      width: 100%; 
-      height: 10px; 
-      background: #333; 
-      margin-bottom: 15px; 
-      border-radius: 5px; 
-      overflow: hidden;
-    }
-    #progress { 
-      width: 100%; 
-      height: 100%; 
-      background: linear-gradient(to right, gold, orange, red); 
-      transition: width 1s linear;
-    }
-    #muteBtn { 
-      position: absolute; 
-      top: 10px; 
-      right: 10px; 
-      font-size: 16px; 
-      padding: 5px 8px; 
-      border: 2px solid #0ff; 
-      background: #00003a;
-    }
-    #rulli { 
-      display: flex; 
-      justify-content: center; 
-      gap: 14px; 
-      margin-top: 18px; 
-      position: relative;
-    }
-    .rullo { 
-      width: 60px; 
-      height: 60px; 
-      background: #222; 
-      border: 3px solid gold; 
-      border-radius: 10px; 
-      font-size: 36px;
-      display: flex; 
-      justify-content: center; 
-      align-items: center; 
-      color: gold; 
-      box-shadow: 0 0 10px #fff;
-      transition: all 0.1s;
-    }
-    .rullo.spinning {
-      animation: spin 0.1s linear infinite;
-    }
-    @keyframes spin {
-      0% { transform: rotateY(0deg); }
-      100% { transform: rotateY(360deg); }
-    }
-    .luci { 
-      position: absolute; 
-      top: -10px; 
-      left: -10px; 
-      right: -10px; 
-      bottom: -10px; 
-      border-radius: 15px; 
-      pointer-events: none;
-    }
-    .luci.active {
-      animation: jackpotLights 0.2s infinite alternate;
-    }
-    @keyframes jackpotLights {
-      0% { box-shadow: 0 0 15px red, 0 0 25px blue, 0 0 35px green; }
-      100% { box-shadow: 0 0 25px yellow, 0 0 35px cyan, 0 0 45px magenta; }
-    }
-    .signature { 
-      font-size: 12px; 
-      margin-top: 10px; 
-      white-space: nowrap; 
-      overflow: hidden;
-    }
-    .signature span {
-      display: inline-block; 
-      padding-left: 90px; 
-      animation: scrollText 8s linear infinite, neonColors 2s infinite alternate;
-    }
-    @keyframes scrollText {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-80%); }
-    }
-    @keyframes neonColors {
-      0% { color: #0ff; }
-      40% { color: #f0f; }
-      60% { color: #0f0; }
-      80% { color: #ff0; }
-      100% { color: #0ff; }
-    }
-    #startBtn { 
-      font-size: 18px; 
-      color: gold; 
-      border: 3px solid cyan; 
-      background: radial-gradient(circle, rgba(255,215,0,0.7), transparent);
-      animation: startBtnPulse 1.5s infinite alternate;
-    }
-    @keyframes startBtnPulse {
-      0% { transform: scale(1); box-shadow: 0 0 10px cyan; }
-      100% { transform: scale(1.05); box-shadow: 0 0 20px cyan, 0 0 30px magenta; }
-    }
-    #gameOverScreen h2 { 
-      color: gold;
-      text-shadow: 0 0 10px cyan, 0 0 20px magenta;
-    }
-    #leaderboard {
-      margin-top: 12px; 
-      font-size: 12px;
-    }
-    .nameRow {
-      display: flex; 
-      gap: 7px; 
-      justify-content: center; 
-      align-items: center; 
-      flex-wrap: wrap;
-    }
-    .small {
-      font-size: 10px; 
-      opacity: 0.7;
-    }
-    input[type=text] {
-      font-family: 'Press Start 2P', Arial, sans-serif;
-      padding: 8px 10px;
-      border-radius: 5px;
-      border: 2px solid cyan;
-      background: #001;
-      color: #0ff;
-      outline: none;
-    }
-    input[type=text]:focus {
-      box-shadow: 0 0 10px cyan;
-    }
-    @media (max-width: 650px) {
-      .rullo {
-        width: 46px;
-        height: 46px;
-        font-size: 26px;
-      }
-      button {
-        font-size: 12px;
-        padding: 9px 14px;
-      }
-      #startScreen h1 {
-        font-size: 1.5em;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Slot Machine Quiz OSS: 30 domande difficili di corsia con spiegazioni. Crediti virtuali di studio, nessun denaro e nessun premio.">
+<title>Slot Machine Quiz OSS — 30 domande difficili</title>
+<style>
+:root{--bg:#0f172a;--panel:#1e293b;--panel2:#0b1224;--gold:#facc15;--gold2:#ca8a04;--accent:#38bdf8;--ok:#22c55e;--err:#ef4444;--text:#f8fafc;--muted:#cbd5e1;--line:#475569}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;padding:14px;background:radial-gradient(circle at top,#24344f,#020617 65%);color:var(--text);display:flex;justify-content:center;min-height:100vh}
+.cabinet{width:100%;max-width:560px;background:var(--panel);border:4px solid var(--gold);border-radius:22px;padding:18px;box-shadow:0 0 34px rgba(250,204,21,.25);display:flex;flex-direction:column;gap:14px}
+h1{margin:0;text-align:center;font-size:clamp(1.35rem,6vw,1.8rem);color:var(--gold);letter-spacing:.5px}
+.sub{text-align:center;color:var(--muted);margin:-6px 0 0;line-height:1.45}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hud div{background:#020617;border:2px solid #334155;border-radius:12px;padding:9px 6px;text-align:center;font-size:.82rem}
+.hud strong{display:block;color:var(--gold);font-size:1.05rem;margin-top:2px}
+.level{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.level-row{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.bar{height:10px;background:#020617;border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--gold));transition:width .35s}
+.reels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#020617;padding:14px;border-radius:16px;border:3px solid var(--gold2)}
+.reel{height:84px;background:linear-gradient(180deg,#e2e8f0,#fff 45%,#cbd5e1);color:#0f172a;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:2.35rem;box-shadow:inset 0 4px 10px rgba(0,0,0,.35)}
+.reel.spinning{animation:bounce .12s infinite alternate}
+@keyframes bounce{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+button{font:inherit}
+.btn{width:100%;padding:14px;border:0;border-radius:13px;font-weight:900;cursor:pointer}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.spin{background:linear-gradient(180deg,#fde047,#eab308);color:#0f172a;box-shadow:0 4px 0 #a16207;text-transform:uppercase;font-size:1.05rem}
+.spin:active{transform:translateY(3px);box-shadow:0 1px 0 #a16207}
+.spin:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#334155;color:var(--text);border:1px solid var(--line)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toggle{display:flex;align-items:center;gap:9px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px;cursor:pointer}
+.toggle input{width:20px;height:20px;accent-color:var(--gold)}
+.feedback{text-align:center;font-weight:800;min-height:48px;line-height:1.4}
+.timer{display:none;align-items:center;gap:10px}
+.timer.active{display:flex}
+.timer .bar{flex:1;margin:0}
+.quiz{display:none;background:var(--panel2);border:2px solid #334155;border-radius:16px;padding:15px;flex-direction:column;gap:11px}
+.quiz.active{display:flex}
+.cat{font-size:.78rem;text-transform:uppercase;color:var(--accent);font-weight:900;letter-spacing:.6px}
+.q{font-size:1.04rem;line-height:1.5;font-weight:750}
+.options{display:flex;flex-direction:column;gap:9px}
+.opt{width:100%;text-align:left;padding:12px;border-radius:11px;border:1px solid var(--line);background:#1e293b;color:var(--text);cursor:pointer;line-height:1.4}
+.opt:hover:not(:disabled){background:#334155;border-color:var(--accent)}
+.opt.correct{background:rgba(34,197,94,.25);border-color:var(--ok)}
+.opt.wrong{background:rgba(239,68,68,.25);border-color:var(--err)}
+.explain{display:none;background:#111c31;border-left:5px solid var(--gold);border-radius:10px;padding:12px;line-height:1.55}
+.explain.active{display:block}
+.results{display:none;background:var(--panel2);border:2px solid var(--gold2);border-radius:16px;padding:16px;line-height:1.6}
+.results.active{display:block}
+.small{font-size:.88rem;color:var(--muted);line-height:1.5;text-align:center}
+@media(max-width:430px){body{padding:8px}.cabinet{padding:14px;border-width:3px}.hud{grid-template-columns:repeat(2,1fr)}.controls{grid-template-columns:1fr}.reel{height:72px;font-size:2rem}}
+@media(prefers-reduced-motion:reduce){.reel.spinning{animation:none}.bar i{transition:none}}
+</style>
 </head>
 <body>
-  <div class="stars"></div>
-  <div id="game">
-    <!-- SCHERMATA INIZIALE -->
-    <div id="startScreen">
-      <h1>🎰 Slot Machine Quiz OSS 🎰</h1>
-      <button id="startBtn" onclick="startGame()">🎮 PREMI START 🎮</button>
-      <p class="signature"><span>⚡ Powered by Sossio Del Prete ⚡</span></p>
-    </div>
+<main class="cabinet" aria-labelledby="title">
+  <h1 id="title">🎰 Slot Machine Quiz OSS</h1>
+  <p class="sub"><strong>30 domande difficili</strong> di corsia, con spiegazione. Crediti solo virtuali di studio: niente soldi veri, niente premi, niente gioco d’azzardo.</p>
 
-    <!-- SCHERMATA QUIZ -->
-    <div id="quizScreen">
-      <button id="muteBtn" onclick="toggleMusic()">🎵</button>
-      <div id="timer">Tempo: 15</div>
-      <div id="progressBar"><div id="progress"></div></div>
-      <div id="questionArea"></div>
-      <div id="options"></div>
-      <div id="combo">Combo: 0</div>
-      <div id="rulli">
-        <div class="rullo" id="rullo1">🎰</div>
-        <div class="rullo" id="rullo2">🎰</div>
-        <div class="rullo" id="rullo3">🎰</div>
-        <div class="luci"></div>
-      </div>
-    </div>
+  <!-- Banner sponsor: placeholder DISATTIVATO. Se un domani verrà attivato, solo home/risultati, mai durante le domande, sempre con dicitura Pubblicità. -->
+  <div data-sponsor-placeholder data-enabled="false" hidden aria-hidden="true">Pubblicità</div>
 
-    <!-- SCHERMATA GAME OVER -->
-    <div id="gameOverScreen">
-      <h2>🏁 GAME OVER 🏁</h2>
-      <p id="finalScore"></p>
-      <div class="nameRow">
-        <input id="playerName" type="text" maxlength="16" placeholder="Il tuo nome">
-        <button id="saveBtn" onclick="submitScore()">💾 SALVA</button>
-        <span id="saveMsg" class="small"></span>
-      </div>
-      <button onclick="restartGame()">🔄 RIGIOCA</button>
-      <div id="leaderboard"></div>
-      <p class="small">🏆 Classifica locale del browser 🏆</p>
-    </div>
+  <section class="hud" aria-label="Punteggio">
+    <div>Crediti studio<strong id="credits">100</strong></div>
+    <div>Serie<strong id="streak">0</strong></div>
+    <div>Errori<strong id="errors">0</strong></div>
+    <div>Domande<strong id="progress">0/30</strong></div>
+  </section>
+
+  <section class="level" aria-label="Livello">
+    <div class="level-row"><span id="levelName">Livello: Corsista</span><span id="levelNext">Prossimo a 5 esatte</span></div>
+    <div class="bar" aria-hidden="true"><i id="levelBar"></i></div>
+  </section>
+
+  <div class="reels" aria-hidden="true">
+    <div class="reel" id="r1">🩺</div><div class="reel" id="r2">💊</div><div class="reel" id="r3">🏥</div>
   </div>
 
-  <script>
-    // Sistema Audio Integrato
-    class SoundSystem {
-      constructor() {
-        this.audioContext = null;
-        this.musicMuted = false;
-        this.initAudio();
-      }
+  <button class="btn spin" id="spinBtn" type="button">Gira la slot · −10 crediti</button>
 
-      initAudio() {
-        try {
-          this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        } catch (e) {
-          console.warn('Web Audio API non supportata');
-        }
-      }
+  <div class="controls">
+    <label class="toggle"><input type="checkbox" id="timerToggle"> Timer 30 secondi</label>
+    <label class="toggle"><input type="checkbox" id="soundToggle" checked> Suoni</label>
+  </div>
 
-      // Suono intro/start
-      playIntro() {
-        if (!this.audioContext || this.musicMuted) return;
-        this.createTone(523, 0.2, 'square'); // Do alto
-        setTimeout(() => this.createTone(659, 0.2, 'square'), 150); // Mi
-        setTimeout(() => this.createTone(784, 0.3, 'square'), 300); // Sol
-      }
+  <div class="timer" id="timerBox" aria-hidden="true">
+    <strong id="timerText">30</strong>
+    <div class="bar"><i id="timerBar"></i></div>
+  </div>
 
-      // Suono risposta corretta
-      playCorrect() {
-        if (!this.audioContext || this.musicMuted) return;
-        this.createTone(880, 0.15, 'triangle'); // La
-        setTimeout(() => this.createTone(1100, 0.15, 'triangle'), 100); // Do#
-        setTimeout(() => this.createTone(1320, 0.2, 'triangle'), 200); // Mi alto
-      }
+  <p class="feedback" id="feedback" role="status" aria-live="polite">Premi “Gira la slot”: tre simboli uguali fanno jackpot di studio.</p>
 
-      // Suono risposta sbagliata
-      playWrong() {
-        if (!this.audioContext || this.musicMuted) return;
-        this.createTone(220, 0.3, 'sawtooth'); // La basso
-        setTimeout(() => this.createTone(196, 0.4, 'sawtooth'), 200); // Sol
-      }
+  <section class="quiz" id="quizBox" aria-labelledby="qText">
+    <div class="cat" id="qCat"></div>
+    <div class="q" id="qText" tabindex="-1"></div>
+    <div class="options" id="options"></div>
+    <div class="explain" id="explain" aria-live="polite"></div>
+  </section>
 
-      // Suono jackpot/combo
-      playJackpot() {
-        if (!this.audioContext || this.musicMuted) return;
-        for (let i = 0; i < 8; i++) {
-          setTimeout(() => {
-            const freq = 523 + (i * 100); // Scala ascendente
-            this.createTone(freq, 0.1, 'sine');
-          }, i * 50);
-        }
-      }
+  <button class="btn secondary" id="reviewBtn" type="button" disabled>Ripassa gli errori (0)</button>
+  <button class="btn secondary" id="resultsBtn" type="button">Chiudi sessione e vedi risultati</button>
 
-      // Tick del timer
-      playTick() {
-        if (!this.audioContext || this.musicMuted) return;
-        this.createTone(800, 0.05, 'square');
-      }
+  <section class="results" id="results" aria-live="polite"></section>
+  <p class="small">Allenamento per OSS e futuri OSS. In corsia valgono sempre profilo professionale, piano assistenziale, attribuzione formale e procedure della struttura.</p>
+</main>
 
-      // Generatore di toni base
-      createTone(frequency, duration, type = 'sine') {
-        if (!this.audioContext) return;
-
-        const oscillator = this.audioContext.createOscillator();
-        const gainNode = this.audioContext.createGain();
-        
-        oscillator.connect(gainNode);
-        gainNode.connect(this.audioContext.destination);
-        
-        oscillator.frequency.setValueAtTime(frequency, this.audioContext.currentTime);
-        oscillator.type = type;
-        
-        // Envelope per evitare click
-        gainNode.gain.setValueAtTime(0, this.audioContext.currentTime);
-        gainNode.gain.linearRampToValueAtTime(0.3, this.audioContext.currentTime + 0.01);
-        gainNode.gain.exponentialRampToValueAtTime(0.001, this.audioContext.currentTime + duration);
-        
-        oscillator.start(this.audioContext.currentTime);
-        oscillator.stop(this.audioContext.currentTime + duration);
-      }
-
-      toggleMute() {
-        this.musicMuted = !this.musicMuted;
-        return this.musicMuted;
-      }
-    }
-
-    // Domande del quiz OSS
-    const questions = [
-      { q: 'Dove vengono prodotte le piastrine?', options: ['Apparato digerente', 'Ghiandole', 'Nucleo delle cellule', 'Midollo osseo'], answer: 3 },
-      { q: 'Che cos\'è l\'anafilassi?', options: ['Reazione cutanea al calore', 'Reazione allergica da ipersensibilità', 'Procedura medica', 'Shock settico'], answer: 1 },
-      { q: 'Ordine corretto strati cutanei dall\'esterno all\'interno?', options: ['Derma, ipoderma, epidermide', 'Epidermide, ipoderma, derma', 'Epidermide, derma, ipoderma', 'Ipoderma, epidermide, derma'], answer: 2 },
-      { q: 'Quale organo produce insulina?', options: ['Fegato', 'Pancreas', 'Reni', 'Polmoni'], answer: 1 },
-      { q: 'Cosa significa “asepsi”?', options: ['Mancanza di batteri', 'Contatto con germi', 'Metodo chirurgico', 'Tipo di vaccino'], answer: 0 },
-      { q: 'Qual è la temperatura corporea normale in un adulto?', options: ['36-37 °C', '35 °C', '38-39 °C', '37.8 °C'], answer: 0 },
-      { q: 'Qual è la frequenza cardiaca normale in un adulto a riposo?', options: ['40-60 bpm', '60-100 bpm', '100-120 bpm', '30-50 bpm'], answer: 1 },
-      { q: 'Qual è la frequenza respiratoria normale in un adulto?', options: ['8-12 atti/minuto', '12-20 atti/minuto', '20-30 atti/minuto', '6-8 atti/minuto'], answer: 1 },
-      { q: 'Qual è il valore normale della pressione arteriosa?', options: ['90/60 mmHg', '120/80 mmHg', '140/100 mmHg', '160/90 mmHg'], answer: 1 },
-      { q: 'Che cos’è la febbre?', options: ['Temperatura corporea > 37.5 °C', 'Temperatura < 36 °C', 'Pressione alta', 'Battito accelerato'], answer: 0 },
-      { q: 'Quale presidio si usa per rilevare la pressione arteriosa?', options: ['Fonendoscopio', 'Sfigmomanometro', 'Termometro', 'Pulsossimetro'], answer: 1 },
-      { q: 'Cosa misura il saturimetro?', options: ['La temperatura', 'La saturazione di ossigeno', 'La pressione', 'Il glucosio'], answer: 1 },
-      { q: 'Che cos’è il catetere vescicale?', options: ['Tubo per ossigeno', 'Dispositivo per drenare urine', 'Cannula tracheale', 'Ago per flebo'], answer: 1 },
-      { q: 'Quale igiene è di competenza primaria dell’OSS?', options: ['Igiene ambientale e personale', 'Diagnosi medica', 'Somministrazione di terapie complesse', 'Prescrizione farmaci'], answer: 0 },
-      { q: 'Cosa si intende per igiene ambientale?', options: ['Pulizia degli ambienti di vita e cura', 'Lavaggio mani', 'Vaccinazione', 'Uso DPI'], answer: 0 },
-      { q: 'Che cos’è la disinfezione?', options: ['Eliminazione totale di tutti i microrganismi', 'Riduzione del numero di microrganismi patogeni', 'Pulizia superficiale', 'Uso di antibiotici'], answer: 1 },
-      { q: 'Che cos’è la sterilizzazione?', options: ['Pulizia meccanica', 'Eliminazione totale di tutti i microrganismi', 'Disinfezione parziale', 'Uso di acqua e sapone'], answer: 1 },
-      { q: 'Quale presidio si usa per prevenire le lesioni da decubito?', options: ['Cuscini antidecubito', 'Saturimetro', 'Fonendoscopio', 'Catetere'], answer: 0 },
-      { q: 'Ogni quanto tempo va cambiato il pannolone?', options: ['Solo una volta al giorno', 'Quando necessario', 'Ogni 12 ore', 'Ogni 3 giorni'], answer: 1 },
-      { q: 'Qual è la posizione di sicurezza in caso di perdita di coscienza?', options: ['Supina', 'Laterale di sicurezza', 'Seduta', 'Prona'], answer: 1 },
-      { q: 'Che cos’è il BLS?', options: ['Basic Life Support', 'Breve Lezione Sanitaria', 'Biologia Locale e Sociale', 'Base Legale Sanitaria'], answer: 0 },
-      { q: 'Come si chiama il battito accelerato del cuore?', options: ['Bradipnea', 'Tachicardia', 'Bradicardia', 'Dispnea'], answer: 1 },
-      { q: 'Come si chiama la difficoltà a respirare?', options: ['Apnea', 'Dispnea', 'Tachicardia', 'Febbre'], answer: 1 },
-      { q: 'Che cosa significa incontinenza urinaria?', options: ['Difficoltà respiratoria', 'Perdita involontaria di urine', 'Dolore muscolare', 'Mal di testa'], answer: 1 },
-      { q: 'Cosa sono le ADL (Activities of Daily Living)?', options: ['Attività della vita quotidiana', 'Procedure infermieristiche', 'Protocolli sanitari', 'Analisi cliniche'], answer: 0 },
-      { q: 'Qual è il corretto lavaggio delle mani?', options: ['5 secondi con acqua', '40-60 secondi con acqua e sapone', 'Solo acqua fredda', 'Asciugatura senza lavaggio'], answer: 1 },
-      { q: 'Quando l’OSS deve usare i guanti?', options: ['Sempre', 'Solo in caso di rischio contatto con liquidi biologici', 'Mai', 'Solo con pazienti anziani'], answer: 1 },
-      { q: 'Cosa significa DPI?', options: ['Dispositivo Protezione Individuale', 'Documento Professionale Internazionale', 'Dispositivo Pronto Intervento', 'Data Personale Integrata'], answer: 0 },
-      { q: 'Quale comportamento riduce la trasmissione di infezioni?', options: ['Lavaggio mani frequente', 'Indossare gioielli in reparto', 'Non usare mascherina', 'Scambiare camici'], answer: 0 },
-      { q: 'Che cos’è la comunicazione empatica?', options: ['Ascolto e comprensione dei bisogni del paziente', 'Solo dare ordini', 'Ignorare le emozioni', 'Rispondere velocemente'], answer: 0 },
-      { q: 'Chi prescrive i farmaci?', options: ['OSS', 'Infermiere', 'Medico', 'Familiare'], answer: 2 },
-      { q: 'Che cos’è la glicemia?', options: ['Livello di zuccheri nel sangue', 'Pressione arteriosa', 'Livello di ossigeno', 'Temperatura corporea'], answer: 0 },
-      { q: 'Qual è un segno di ipoglicemia?', options: ['Sudorazione, tremori, fame intensa', 'Sete eccessiva', 'Febbre alta', 'Dolore addominale'], answer: 0 },
-      { q: 'Qual è un segno di disidratazione?', options: ['Cute secca ed elastica', 'Cute umida', 'Pelle arrossata', 'Unghie fragili'], answer: 0 },
-      { q: 'Che cos’è la cartella clinica?', options: ['Documento amministrativo', 'Documento sanitario con storia del paziente', 'Ricetta medica', 'Scheda farmaci'], answer: 1 },
-      { q: 'Chi è responsabile legalmente della cartella clinica?', options: ['OSS', 'Infermiere', 'Medico', 'Paziente'], answer: 2 },
-      { q: 'Quale segnale indica infezione della ferita?', options: ['Cute fredda', 'Arrossamento, calore, pus', 'Ferita asciutta', 'Assenza di dolore'], answer: 1 },
-      { q: 'Come si chiama la difficoltà ad evacuare?', options: ['Diarrea', 'Stitichezza', 'Incontinenza', 'Flatulenza'], answer: 1 },
-      { q: 'Che cos’è la pediculosi?', options: ['Infezione virale', 'Infestazione da pidocchi', 'Malattia ossea', 'Allergia'], answer: 1 },
-      { q: 'Che cos’è la scabbia?', options: ['Infestazione da acari', 'Infezione batterica', 'Micosi', 'Allergia alimentare'], answer: 0 },
-      { q: 'Come si chiama la difficoltà a deglutire?', options: ['Afagia', 'Disfagia', 'Afonia', 'Apnea'], answer: 1 },
-      { q: 'Qual è il primo passo in caso di ustione?', options: ['Applicare ghiaccio diretto', 'Raffreddare con acqua corrente', 'Spalmare olio', 'Coprire con cotone'], answer: 1 },
-      { q: 'Che cos’è il triage?', options: ['Sistema di priorità in emergenza', 'Protocollo farmaci', 'Esame diagnostico', 'Tipo di medicazione'], answer: 0 },
-      { q: 'Quale dispositivo si usa per misurare la glicemia?', options: ['Glucometro', 'Saturimetro', 'Fonendoscopio', 'Termometro'], answer: 0 },
-      { q: 'Che cos’è la diarrea?', options: ['Emissione di feci liquide frequenti', 'Difficoltà a urinare', 'Febbre', 'Sudorazione eccessiva'], answer: 0 },
-      { q: 'Che cosa fa un OSS durante l’alimentazione assistita?', options: ['Somministra farmaci', 'Aiuta il paziente a mangiare', 'Prepara terapie', 'Compila cartella clinica'], answer: 1 },
-      { q: 'Che cosa indica la parola “dispnea”?', options: ['Difficoltà respiratoria', 'Battito lento', 'Sudorazione', 'Sete intensa'], answer: 0 },
-      { q: 'Che cos’è la tachipnea?', options: ['Respiro accelerato', 'Respiro lento', 'Battito irregolare', 'Crisi epilettica'], answer: 0 },
-      { q: 'Che cos’è l’anuria?', options: ['Assenza di urine', 'Eccesso di urine', 'Dolore urinario', 'Infezione renale'], answer: 0 },
-      { q: 'Che cos’è la pollachiuria?', options: ['Minzioni frequenti', 'Assenza di urine', 'Emissione di sangue', 'Dolore lombare'], answer: 0 }
-    ];
-
-    // Variabili di gioco
-    let currentQuestion = 0;
-    let score = 0;
-    let time = 15;
-    let timerInterval = null;
-    let combo = 0;
-    let leaderboard = [];
-    let soundSystem;
-
-    // Costanti
-    const MAX_LEADERBOARD = 20;
-    const STORAGE_KEY = "quizOSS_leaderboard";
-
-    // Inizializzazione
-    window.addEventListener('DOMContentLoaded', () => {
-      // Inizializza sistema audio
-      soundSystem = new SoundSystem();
-      
-      // Nascondi schermate non attive
-      document.getElementById('quizScreen').style.display = 'none';
-      document.getElementById('gameOverScreen').style.display = 'none';
-      
-      // Crea stelle di sfondo
-      createStars();
-      
-      // Carica classifica
-      loadLeaderboard();
-    });
-
-    // Funzioni utility
-    function shuffle(array) {
-      for (let i = array.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [array[i], array[j]] = [array[j], array[i]];
-      }
-    }
-
-    function escapeHTML(str) {
-      const div = document.createElement('div');
-      div.textContent = str || '';
-      return div.innerHTML;
-    }
-
-    function cleanName(name) {
-      if (!name || typeof name !== 'string') return "Giocatore";
-      return name.trim().slice(0, 16).replace(/[<>]/g, '') || "Giocatore";
-    }
-
-    function createStars() {
-      const starsContainer = document.querySelector('.stars');
-      for (let i = 0; i < 50; i++) {
-        const star = document.createElement('div');
-        star.style.position = 'absolute';
-        star.style.width = '2px';
-        star.style.height = '2px';
-        star.style.background = '#fff';
-        star.style.borderRadius = '50%';
-        star.style.opacity = Math.random() * 0.5 + 0.2;
-        star.style.top = Math.random() * 100 + '%';
-        star.style.left = Math.random() * 100 + '%';
-        star.style.animation = `twinkle ${2 + Math.random() * 3}s infinite`;
-        starsContainer.appendChild(star);
-      }
-    }
-
-    // Gestione localStorage per classifica locale
-    function loadLeaderboard() {
-      try {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        leaderboard = stored ? JSON.parse(stored) : [];
-        if (!Array.isArray(leaderboard)) leaderboard = [];
-      } catch (e) {
-        leaderboard = [];
-      }
-      renderLeaderboard();
-    }
-
-    function saveLeaderboard() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(leaderboard));
-      } catch (e) {
-        console.warn('Impossibile salvare la classifica');
-      }
-    }
-
-    function renderLeaderboard() {
-      const container = document.getElementById('leaderboard');
-      if (!container) return;
-
-      let html = "<h3>🏆 Classifica Locale 🏆</h3>";
-      if (leaderboard.length === 0) {
-        html += "<p class='small'>Nessun punteggio salvato ancora</p>";
-      } else {
-        html += "<ol>";
-        leaderboard.forEach((entry, index) => {
-          const medal = index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : "🏅";
-          html += `<li>${medal} ${escapeHTML(entry.name)} - ${entry.score}/${questions.length}</li>`;
-        });
-        html += "</ol>";
-      }
-      container.innerHTML = html;
-    }
-
-    // Funzioni di gioco principali
-    function startGame() {
-      // Effetti sonori e transizioni
-      soundSystem.playIntro();
-      
-      // Nascondi schermata iniziale
-      document.getElementById('startScreen').style.display = 'none';
-      
-      // Mostra schermata quiz
-      const quizScreen = document.getElementById('quizScreen');
-      quizScreen.style.display = 'block';
-      quizScreen.style.opacity = '1';
-
-      // Reset variabili
-      score = 0;
-      combo = 0;
-      currentQuestion = 0;
-      
-      // Mescola domande
-      shuffle(questions);
-      
-      // Carica prima domanda
-      loadQuestion();
-    }
-
-    function loadQuestion() {
-      if (currentQuestion >= questions.length) {
-        showScore();
-        return;
-      }
-
-      const question = questions[currentQuestion];
-      
-      // Aggiorna interfaccia
-      document.getElementById('questionArea').innerHTML = `<h2>❓ ${escapeHTML(question.q)}</h2>`;
-      
-      const optionsHtml = question.options.map((option, index) => 
-        `<button onclick="checkAnswer(${index}, this)">${escapeHTML(option)}</button>`
-      ).join('');
-      document.getElementById('options').innerHTML = optionsHtml;
-      
-      // Reset timer
-      time = 15;
-      updateTimerDisplay();
-      
-      // Avvia timer
-      clearInterval(timerInterval);
-      timerInterval = setInterval(updateTimer, 1000);
-    }
-
-    function updateTimer() {
-      time--;
-      updateTimerDisplay();
-      
-      // Suono tick negli ultimi 5 secondi
-      if (time <= 5 && time > 0) {
-        soundSystem.playTick();
-      }
-      
-      if (time <= 0) {
-        clearInterval(timerInterval);
-        wrongAnswer();
-      }
-    }
-
-    function updateTimerDisplay() {
-      const timerEl = document.getElementById('timer');
-      timerEl.textContent = `⏰ Tempo: ${time}`;
-      
-      // Cambia colore in base al tempo rimasto
-      if (time <= 5) {
-        timerEl.style.color = '#ff4444';
-      } else if (time <= 10) {
-        timerEl.style.color = '#ffaa44';
-      } else {
-        timerEl.style.color = 'gold';
-      }
-      
-      document.getElementById('progress').style.width = `${(time / 15) * 100}%`;
-    }
-
-    function checkAnswer(selectedIndex, button) {
-      clearInterval(timerInterval);
-      
-      // Disabilita tutti i pulsanti
-      const buttons = document.querySelectorAll('#options button');
-      buttons.forEach(btn => btn.disabled = true);
-      
-      const question = questions[currentQuestion];
-      
-      if (selectedIndex === question.answer) {
-        // Risposta corretta
-        button.classList.add('correct');
-        score++;
-        combo++;
-        soundSystem.playCorrect();
-        
-        document.getElementById('combo').textContent = `🔥 Combo: ${combo}`;
-        spinRulli(true);
-      } else {
-        // Risposta sbagliata
-        button.classList.add('wrong');
-        combo = 0;
-        soundSystem.playWrong();
-        
-        document.getElementById('combo').textContent = '💔 Combo: 0';
-        spinRulli(false);
-      }
-      
-      // Prossima domanda dopo delay
-      setTimeout(() => {
-        currentQuestion++;
-        loadQuestion();
-      }, 1200);
-    }
-
-    function wrongAnswer() {
-      combo = 0;
-      document.getElementById('combo').textContent = '⏰ Combo: 0';
-      soundSystem.playWrong();
-      
-      const buttons = document.querySelectorAll('#options button');
-      buttons.forEach(btn => btn.disabled = true);
-      
-      setTimeout(() => {
-        currentQuestion++;
-        loadQuestion();
-      }, 1200);
-    }
-
-    function showScore() {
-      clearInterval(timerInterval);
-      
-      // Nascondi schermata quiz
-      document.getElementById('quizScreen').style.display = 'none';
-      
-      // Mostra schermata game over
-      const gameOverScreen = document.getElementById('gameOverScreen');
-      gameOverScreen.style.display = 'block';
-      gameOverScreen.style.opacity = '1';
-      
-      // Mostra punteggio finale
-      document.getElementById('finalScore').textContent = `🎯 Punteggio: ${score}/${questions.length} (${Math.round((score/questions.length)*100)}%)`;
-      
-      // Carica classifica
-      loadLeaderboard();
-    }
-
-    function restartGame() {
-      // Reset interfaccia
-      document.getElementById('gameOverScreen').style.display = 'none';
-      document.getElementById('playerName').disabled = false;
-      document.getElementById('playerName').value = '';
-      document.getElementById('saveBtn').disabled = false;
-      document.getElementById('saveMsg').textContent = '';
-      
-      // Riavvia gioco
-      startGame();
-    }
-
-    function submitScore() {
-      const nameInput = document.getElementById('playerName');
-      const saveBtn = document.getElementById('saveBtn');
-      const saveMsg = document.getElementById('saveMsg');
-      
-      if (saveBtn.disabled) return;
-      
-      const playerName = cleanName(nameInput.value);
-      
-      // Aggiungi alla classifica
-      leaderboard.push({
-        name: playerName,
-        score: score,
-        timestamp: Date.now()
-      });
-      
-      // Ordina per punteggio (decrescente) e timestamp (crescente)
-      leaderboard.sort((a, b) => {
-        if (b.score !== a.score) return b.score - a.score;
-        return a.timestamp - b.timestamp;
-      });
-      
-      // Mantieni solo i migliori
-      leaderboard = leaderboard.slice(0, MAX_LEADERBOARD);
-      
-      // Salva e aggiorna display
-      saveLeaderboard();
-      renderLeaderboard();
-      
-      // Aggiorna interfaccia
-      saveBtn.disabled = true;
-      nameInput.disabled = true;
-      saveMsg.textContent = '✅ Salvato!';
-      
-      // Suono di conferma
-      soundSystem.playCorrect();
-    }
-
-    function spinRulli(isCorrect) {
-      const symbols = ['🍒', '🍋', '🍊', '⭐', '🔔', '💎', '🎰', '🎲', '🃏', '💰'];
-      const rullo1 = document.getElementById('rullo1');
-      const rullo2 = document.getElementById('rullo2');
-      const rullo3 = document.getElementById('rullo3');
-      const luci = document.querySelector('.luci');
-      
-      // Aggiungi classe spinning
-      rullo1.classList.add('spinning');
-      rullo2.classList.add('spinning');
-      rullo3.classList.add('spinning');
-      
-      let spins = 20;
-      const interval = setInterval(() => {
-        rullo1.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-        rullo2.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-        rullo3.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-        
-        spins--;
-        if (spins <= 0) {
-          clearInterval(interval);
-          
-          // Rimuovi classe spinning
-          rullo1.classList.remove('spinning');
-          rullo2.classList.remove('spinning');
-          rullo3.classList.remove('spinning');
-          
-          if (isCorrect && combo >= 3) {
-            // Jackpot effect
-            luci.classList.add('active');
-            soundSystem.playJackpot();
-            
-            // Ferma l'effetto dopo 2 secondi
-            setTimeout(() => {
-              luci.classList.remove('active');
-            }, 2000);
-          }
-        }
-      }, 60);
-    }
-
-    function toggleMusic() {
-      const muted = soundSystem.toggleMute();
-      const btn = document.getElementById('muteBtn');
-      if (btn) {
-        btn.textContent = muted ? '🔇' : '🎵';
-        btn.title = muted ? 'Attiva suoni' : 'Disattiva suoni';
-      }
-    }
-
-    // Aggiungi effetto twinkle alle stelle
-    const style = document.createElement('style');
-    style.textContent = `
-      @keyframes twinkle {
-        0%, 100% { opacity: 0.2; }
-        50% { opacity: 0.8; }
-      }
-    `;
-    document.head.appendChild(style);
-  </script>
+<script>
+"use strict";
+const QUESTIONS=[
+{cat:"Igiene · difficile",q:"Hai assistito una persona con sospetta infezione da Clostridioides difficile. Tolti i guanti, cosa fai per l’igiene delle mani?",opts:["Frizione alcolica: basta sempre","Acqua e sapone, perché l’alcol non elimina efficacemente le spore","Solo guanti nuovi al paziente successivo","Acqua senza sapone per 5 secondi"],ans:1,why:"Con spore come C. difficile serve rimozione meccanica con acqua e sapone, oltre a precauzioni da contatto e procedura locale. I guanti non sostituiscono l’igiene delle mani."},
+{cat:"Parametri · difficile",q:"Misuri la pressione con un bracciale troppo piccolo rispetto al braccio. Il valore tende a essere:",opts:["Falsamente più basso","Falsamente più alto","Sempre esatto se ripeti","Non interpretabile solo se il paziente parla"],ans:1,why:"Un bracciale troppo piccolo può sovrastimare la pressione. Servono misura giusta, braccio nudo e appoggiato a livello del cuore, riposo e registrazione corretta."},
+{cat:"Parametri · difficile",q:"Persona anziana: sdraiata 138/78, dopo 2 minuti in piedi 112/66 con vertigini. Cosa fai?",opts:["La fai camminare per abituarla","La metti in sicurezza, la fai sedere/sdraiata e riferisci subito valori e sintomi","Ripeti tra un’ora senza dirlo","Le dai acqua e zucchero in autonomia"],ans:1,why:"Calo di 26 mmHg sistolica e 12 diastolica con sintomi è compatibile con ipotensione ortostatica: sicurezza, stop alla mobilizzazione e riferimento immediato."},
+{cat:"Disfagia · difficile",q:"Durante il pasto la persona non tossisce mai. Questo esclude l’aspirazione?",opts:["Sì, se la saturazione è normale","No: esiste aspirazione silente, contano valutazione, postura, consistenza e segni osservati","Sì, se mangia velocemente","No, ma basta darle acqua a fine pasto"],ans:1,why:"L’assenza di tosse non esclude aspirazione silente. Si segue il piano: postura circa 90° se possibile, consistenza indicata, supervisione e riferimento di voce umida, affanno o calo di saturazione."},
+{cat:"Nutrizione enterale · difficile",q:"Durante alimentazione enterale la persona tossisce, è affannata e desatura. Prima mossa OSS?",opts:["Aumentare la velocità per finire","Sospendere l’infusione se previsto/necessario per sicurezza, metterla in sicurezza e allertare subito l’infermiere","Lavare il sondino con forza","Sdraiata piatta e osservare 30 minuti"],ans:1,why:"Tosse, affanno e desaturazione possono indicare aspirazione o dislocazione: stop, sicurezza, allerta e valutazione infermieristica. Mai forzare lavaggi o riposizionare in autonomia."},
+{cat:"Catetere · difficile",q:"Catetere vescicale: sacca vuota da ore, dolore sovrapubico e agitazione. Cosa controlli senza improvvisare?",opts:["Irrighi il catetere da solo","Controlli pieghe/trazione del tubo e posizione sacca sotto vescica, poi riferisci subito","Svuoti la sacca in alto sopra la vescica","Togli il catetere e aspetti"],ans:1,why:"Prima controlli meccanici semplici e riferimento: possibile ostruzione/ritenzione. Irrigazione, sostituzione o rimozione solo se profilo, formazione, attribuzione e procedura lo coprono."},
+{cat:"Cute · difficile",q:"Tallone arrossato, cute integra, arrossamento che non sbianca alla pressione. Come lo descrivi e riferisci?",opts:["Decubito normale, nessuna azione","Area a rischio/lesione da pressione iniziale: scarico del tallone, osservazione e riferimento","Massaggio energico per riattivare","Crema colorata per coprire"],ans:1,why:"Eritema non sbiancante su cute integra va riconosciuto e riferito; talloni scaricati dal piano. Il massaggio su prominenza ossea arrossata può peggiorare il danno."},
+{cat:"Delirium · difficile",q:"Anziano lucido ieri, oggi confuso, sonnolento a tratti e agitato la sera. Pensiero più corretto?",opts:"È demenza improvvisa da ignorare|Possibile delirium acuto: riferire subito variazione, parametri, idratazione, dolore, farmaci e sicurezza|È solo carattere|Va contenuto subito con sponde e fasce".split("|"),ans:1,why:"Esordio acuto e fluttuante orienta verso delirium, spesso da causa medica. Serve valutazione rapida, ambiente sicuro, orientamento e riferimento dettagliato, non contenzione automatica."},
+{cat:"Glicemia · difficile",q:"Persona sudata, tremante, confusa ma cosciente e deglutisce bene. Glicemia bassa secondo procedura. Cosa è corretto?",opts:["Insulina rapida in autonomia","Allertare infermiere e seguire piano/protocollo per zuccheri rapidi se indicati, poi ricontrollo","Niente per bocca sempre, anche se deglutisce","Solo acqua e riposo"],ans:1,why:"Se cosciente e deglutizione sicura, il protocollo può prevedere carboidrati rapidi e ricontrollo. Se incosciente o deglutizione non sicura: niente per bocca, allerta e vie aeree entro formazione."},
+{cat:"Ictus/TIA · difficile",q:"Bocca storta e parola impastata per 8 minuti, poi tutto passa. Cosa fai?",opts:["Aspetti: se passa non è grave","Allerti subito come possibile TIA/ictus, segni ora di inizio e fine, niente in bocca","Dai aspirina se la trovi","Fai camminare per verificare"],ans:1,why:"Anche sintomi transitori possono essere TIA e precedere un ictus. Tempo, allerta immediata, osservazione e nessun farmaco improvvisato."},
+{cat:"Sepsi · difficile",q:"Febbre, respiro rapido, confusione nuova e urine molto ridotte. Qual è il comportamento OSS più sicuro?",opts:["Diagnosi di sepsi e antibiotico","Riferire con urgenza segni e parametri, monitorare e preparare per valutazione medica/infermieristica","Coperta pesante e controllo domani","Solo antipiretico se in stanza"],ans:1,why:"L’OSS non diagnostica né prescrive, ma riconosce segnali d’allarme e attiva rapidamente la valutazione. Confusione nuova e oliguria sono dati critici da riferire."},
+{cat:"Saturimetria · difficile",q:"Saturimetro segna 84% ma persona tranquilla, mani fredde e smalto scuro. Prima verifica?",opts:["Aumenti ossigeno in autonomia","Controlli sonda, posizione, perfusione/segnale e sintomi, ripeti secondo procedura e riferisci","Ignori perché parla bene","Togli ossigeno per vedere"],ans:1,why:"Segnale scarso, freddo e smalto possono falsare. Si verifica qualità del segnale e clinica, si riferisce; flusso ossigeno non si modifica senza indicazione/piano."},
+{cat:"Isolamento · difficile",q:"Uscendo da stanza in precauzioni da contatto, errore più pericoloso nella rimozione DPI?",opts:["Igiene mani dopo rimozione guanti","Toccare con guanti contaminati maniglia, viso o divisa pulita","Smaltire DPI nel contenitore indicato","Cambiare guanti se rotti"],ans:1,why:"La contaminazione avviene toccando superfici pulite con DPI sporchi. Sequenza e tecnica secondo procedura, smaltimento corretto e igiene mani ai momenti previsti."},
+{cat:"Taglienti · difficile",q:"Ago usato: contenitore taglienti quasi pieno oltre il livello indicato. Cosa fai?",opts:["Reincappucci e spingi dentro","Non reincappucci, non forzi: segnali/sostituisci secondo procedura e smaltisci in sicurezza","Lo metti nel sacco giallo morbido","Lo pieghi per farlo entrare"],ans:1,why:"Mai reincappucciare o comprimere taglienti. Contenitore rigido, chiusura/sostituzione al livello previsto e segnalazione se non disponibile."},
+{cat:"Chemioterapici · difficile",q:"Versamento di farmaco chemioterapico sul pavimento. Sei OSS senza formazione specifica sul kit. Cosa fai?",opts:["Pulisco subito con carta e guanti comuni","Allontano le persone, non tocco, allerto infermiere/team formato e seguo protocollo","Butto tutto nei rifiuti urbani","Uso candeggina a spruzzo vicino ai pazienti"],ans:1,why:"Gli antiblastici richiedono DPI e procedura specifici. Senza formazione/attribuzione: area sicura, allerta e intervento del personale formato."},
+{cat:"Caduta · difficile",q:"Persona cade, si rialza e dice “sto bene”, ma assume anticoagulante. Cosa resta obbligatorio?",opts:["Nessuna segnalazione se cammina","Valutazione/riferimento, osservazione neurologica e registrazione secondo procedura","Doccia calda immediata","Farle fare scale per provare"],ans:1,why:"Con anticoagulante anche trauma apparentemente lieve può avere conseguenze ritardate. Non sollevare da soli se dolore/trauma: valutazione, monitoraggio e documentazione."},
+{cat:"Contenzione · difficile",q:"Sponde alzate e tavolino bloccano una persona confusa che vuole alzarsi. Sono automaticamente “sicurezza”?",opts:["Sì, sempre","No: possono essere contenzione, serve valutazione rischio, alternative, piano e autorizzazione secondo policy","Sì se la famiglia è d’accordo a voce","No solo di notte"],ans:1,why:"Mezzi che limitano libertà/movimento richiedono valutazione, proporzionalità, alternative meno restrittive, piano e regole locali. Le sponde possono anche aumentare rischio di scavalcamento."},
+{cat:"Ruolo OSS · difficile",q:"Infermiere a voce: “Fai tu l’iniezione, sai farla”. Non c’è attribuzione formale né procedura che ti copra. Risposta sicura?",opts:["La faccio: saper fare basta","Collaboro ma non sostituisco: serve profilo, formazione, pianificazione, attribuzione formale e procedura","La faccio se nessuno guarda","La faccio e firmo con nome infermiere"],ans:1,why:"Sapere fare non equivale a essere autorizzati e protetti. Terapia e atti invasivi richiedono cornice formale; in emergenza si allerta e si danno misure base entro formazione."},
+{cat:"Urocoltura · difficile",q:"Urocoltura da catetere a permanenza: campione corretto da dove?",opts:["Dalla sacca di raccolta","Dal port di prelievo disinfettato con tecnica asettica secondo procedura","Dal tubo scollegato a lungo","Da padella con urine vecchie"],ans:1,why:"Mai dalla sacca: contaminazione e crescita batterica. Si usa porta dedicata, disinfezione, tecnica sterile e invio/etichetta corretti."},
+{cat:"Coprocoltura · difficile",q:"Campione feci per ricerca C. difficile: quale scelta è corretta?",opts:["Feci formate con urine vanno bene","Feci non formate, contenitore idoneo, evitare contaminazione e invio rapido secondo laboratorio","Congelare sempre a casa","Aggiungere disinfettante"],ans:1,why:"Per C. difficile servono feci diarroiche/non formate e gestione secondo laboratorio. Contaminazione con urine/WC e ritardi falsano l’esame."},
+{cat:"Tricotomia · difficile",q:"Intervento domani e peli interferiscono col campo. Metodo preferito secondo buone pratiche?",opts:["Rasoio a lama la sera prima","Clipper elettrico monouso vicino all’intervento, solo se necessario e secondo procedura","Crema depilatoria sempre","Nessuna igiene della cute"],ans:1,why:"La tricotomia non è routinaria. Se necessaria, clipper riduce microlesioni rispetto alla lama; tempistica e tecnica da procedura."},
+{cat:"Stomia · difficile",q:"Stomia intestinale diventa violacea/nerastra e dolente. Cosa fai?",opts:["Aspetti il cambio sacca domani","Riferisci con urgenza: possibile sofferenza/ischemia, osserva output e cute","Massaggi la stomia","Metti ghiaccio diretto"],ans:1,why:"Colore scuro/violaceo può indicare compromissione vascolare. Riferimento urgente, niente manovre improvvisate."},
+{cat:"Medicazione · difficile",q:"Medicazione post-operatoria si impregna rapidamente di sangue. Prima azione sicura?",opts:["Rimuovi tutto per guardare da solo","Guanti, pressione/compressione se appropriata e formata, allerta infermiere, parametri e quantità osservata","Aggiungi garze sporche sopra","Fai alzare la persona"],ans:1,why:"Sanguinamento attivo va riferito subito; protezione, compressione entro formazione/procedura, monitoraggio e documentazione. Non esplorare la ferita in autonomia."},
+{cat:"Dolore · difficile",q:"Persona con demenza avanzata non parla: smorfie, gemiti e si protegge l’anca. Valutazione corretta?",opts:["Dolore zero perché non lo dice","Osservi indicatori comportamentali, contesto/movimento e riferisci con scala osservazionale prevista","Sedativo in autonomia","Aspetti che pianga più forte"],ans:1,why:"Nel non verbale il dolore si valuta con comportamento, volto, postura, vocalizzi e risposta al movimento, usando strumenti previsti e riferendo variazioni."},
+{cat:"Disidratazione · difficile",q:"Nell’anziano, quale dato è meno affidabile da solo per disidratazione?",opts:["Urine ridotte e concentrate","Mucose secche","Elasticità cutanea ridotta","Perdita di peso acuta"],ans:2,why:"La cute anziana perde elasticità anche senza disidratazione. Contano insieme mucose, urine, peso, sete, stato mentale, parametri e bilancio idrico."},
+{cat:"Mobilizzazione · difficile",q:"Trasferimento letto-carrozzina in emiplegia: principio più sicuro?",opts:["Tirare dal braccio debole","Carrozzina dal lato forte, freni bloccati, supporto tronco/bacino, mai trazione sul braccio plegico","Carrozzina lontana per farlo camminare","Sollevare sotto ascelle da solo"],ans:1,why:"Si sfrutta il lato forte, si blocca la carrozzina e si protegge spalla/braccio debole. Ausili e numero operatori secondo valutazione e piano."},
+{cat:"Carrozzina · difficile",q:"Discesa ripida con carrozzina manuale e persona pesante: scelta più sicura?",opts:["Scendere veloce in avanti","Valutare percorso/ausilio, controllo lento, eventuale retromarcia secondo tecnica e aiuto, freni e piedi protetti","Lasciare rotolare e fermare sotto","Togliere poggiapiedi in movimento"],ans:1,why:"In discesa serve controllo continuo e tecnica adeguata; se pendenza/peso non sicuri, percorso alternativo o aiuto. Piedi sui poggiapiedi e comunicazione con la persona."},
+{cat:"Fine vita · difficile",q:"Respiro rumoroso da secrezioni in persona morente, famiglia angosciata. Intervento OSS appropriato?",opts:["Aspirazione profonda autonoma ripetuta","Posizionamento laterale se tollerato, igiene cavo orale, presenza/spiegazione e riferimento infermieristico","Grandi quantità d’acqua per bocca","Lasciare sola perché “è normale”"],ans:1,why:"Comfort, posizione, mouth care e comunicazione aiutano; aspirazione e farmaci solo secondo piano/valutazione. La famiglia va sostenuta, non liquidata."},
+{cat:"Privacy · difficile",q:"Collega vuole fotografare una medicazione “interessante” col telefono personale per studio. Cosa fai?",opts:["Va bene se non si vede il volto","No: dati sanitari e immagini solo con autorizzazione, strumenti e procedura; segnala/rifiuta","La mandi solo al gruppo WhatsApp","Copri nome ma lasci tatuaggi e stanza"],ans:1,why:"Foto cliniche sono dati sanitari: consenso/autorizzazione, finalità, strumenti sicuri e policy. Telefono personale e chat private non sono canali sicuri."},
+{cat:"Documentazione · difficile",q:"Quale nota OSS è più professionale dopo un rifiuto del pasto?",opts:["“Paziente capriccioso, non vuole niente”","“Ore 12:30 rifiuta pasto, riferisce nausea, assunti 50 ml acqua secondo piano; riferito a infermiere”","“Tutto bene”","“Forse ha mangiato”"],ans:1,why:"Documentazione oggettiva: ora, fatti osservati, quantità, sintomi riferiti, azioni e a chi è stato comunicato. Niente giudizi o supposizioni."}
+];
+const LEVELS=[{n:"Corsista",at:0},{n:"OSS in corsia",at:5},{n:"Pro di corsia",at:10},{n:"Killer d’esame",at:18},{n:"Leggenda OSS",at:25}];
+const SYMBOLS=["🩺","💊","🏥","🧤","📋","🚑"];
+let credits=100,streak=0,errors=0,correctTotal=0,slotCorrect=0,answered=0,awaiting=false,deck=[],errorQueue=[],current=null,currentMode="slot",jackpot=false,timerId=null,timeLeft=30,locked=false;
+const $=id=>document.getElementById(id);
+const reels=[$("r1"),$("r2"),$("r3")];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newDeck(){deck=shuffle(QUESTIONS.map((_,i)=>i))}
+newDeck();
+function level(){let cur=LEVELS[0],next=null;for(const l of LEVELS){if(correctTotal>=l.at)cur=l;else{next=l;break}}return{cur,next}}
+function hud(){
+ $("credits").textContent=credits;$("streak").textContent=streak;$("errors").textContent=errors;
+ $("progress").textContent=Math.min(answered,30)+"/30";
+ const{cur,next}=level();$("levelName").textContent="Livello: "+cur.n;
+ $("levelNext").textContent=next?`Prossimo a ${next.at} esatte`:"Livello massimo";
+ const pct=next?((correctTotal-cur.at)/(next.at-cur.at))*100:100;$("levelBar").style.width=Math.max(0,Math.min(100,pct))+"%";
+ $("reviewBtn").disabled=errorQueue.length===0||locked||awaiting;
+ $("reviewBtn").textContent=`Ripassa gli errori (${errorQueue.length})`;
+}
+function beep(f=440,d=.08,type="square"){if(!$("soundToggle").checked)return;try{const C=window.AudioContext||window.webkitAudioContext,ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(ctx.destination);o.start();setTimeout(()=>{o.stop();ctx.close()},d*1000)}catch(e){}}
+function stopTimer(){clearInterval(timerId);timerId=null;$("timerBox").classList.remove("active")}
+function startTimer(){
+ stopTimer();if(!$("timerToggle").checked)return;
+ timeLeft=30;$("timerBox").classList.add("active");$("timerText").textContent=timeLeft;$("timerBar").style.width="100%";
+ timerId=setInterval(()=>{timeLeft--;$("timerText").textContent=Math.max(0,timeLeft);$("timerBar").style.width=(timeLeft/30*100)+"%";if(timeLeft<=0){stopTimer();answer(-1,null,true)}},1000);
+}
+function showQuestion(q,mode){
+ current=q;currentMode=mode;locked=false;awaiting=true;$("spinBtn").disabled=true;
+ $("qCat").textContent=q.cat+(mode==="review"?" · ripasso errori":"")+(jackpot&&mode==="slot"?" · JACKPOT ×2":"");
+ $("qText").textContent=q.q;$("explain").className="explain";$("explain").textContent="";
+ const opts=q.opts.map((text,i)=>({text,ok:i===q.ans}));
+ const box=$("options");box.innerHTML="";
+ shuffle(opts).forEach(o=>{const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=o.text;b.dataset.ok=o.ok?"1":"0";b.onclick=()=>answer(o.ok?1:0,b,false);box.appendChild(b)});
+ $("quizBox").classList.add("active");$("feedback").textContent=mode==="review"?"Ripasso: rispondi senza costo, rinforza la memoria.":"Domanda difficile: scegli la mossa più sicura in corsia.";
+ hud();$("qText").focus({preventScroll:true});startTimer();
+}
+function spin(){
+ if(locked||awaiting)return;
+ if(credits<10){credits+=50;$("feedback").textContent="Bonus studio +50 crediti virtuali. Nessun denaro coinvolto."}
+ credits-=10;locked=true;$("spinBtn").disabled=true;$("quizBox").classList.remove("active");stopTimer();hud();
+ jackpot=Math.random()<0.15;
+ const finalSymbol=SYMBOLS[Math.floor(Math.random()*SYMBOLS.length)];
+ reels.forEach(r=>r.classList.add("spinning"));$("feedback").textContent="Giro in corso…";
+ let ticks=0;const iv=setInterval(()=>{
+   reels.forEach(r=>r.textContent=SYMBOLS[Math.floor(Math.random()*SYMBOLS.length)]);
+   beep(280+ticks*25,.05,"triangle");ticks++;
+   if(ticks>=10){clearInterval(iv);reels.forEach(r=>r.classList.remove("spinning"));
+     if(jackpot){reels.forEach(r=>r.textContent=finalSymbol);credits+=50;$("feedback").textContent="🎉 JACKPOT di studio: +50 crediti virtuali e domanda con premio doppio!";beep(880,.18,"sine")}
+     if(deck.length===0)newDeck();
+     const idx=deck.pop();hud();showQuestion(QUESTIONS[idx],"slot");
+   }
+ },90);
+}
+function answer(result,btn,timeout){
+ if(!current||!awaiting)return;
+ awaiting=false;
+ stopTimer();locked=true;
+ const buttons=[...$("options").querySelectorAll(".opt")];buttons.forEach(b=>{b.disabled=true;if(b.dataset.ok==="1")b.classList.add("correct")});
+ const isCorrect=result===1;
+ if(btn&&!isCorrect)btn.classList.add("wrong");
+ if(currentMode==="slot")answered++;
+ if(isCorrect){
+   streak++;correctTotal++;if(currentMode==="slot")slotCorrect++;
+   let reward=currentMode==="review"?5:(25+level().cur.at);
+   if(jackpot&&currentMode==="slot")reward*=2;
+   credits+=reward;
+   $("feedback").textContent=`✅ Esatto! +${reward} crediti studio.`;
+   beep(660,.12,"sine");setTimeout(()=>beep(880,.15,"sine"),120);
+   if(currentMode==="review")errorQueue=errorQueue.filter(q=>q!==current);
+ }else{
+   streak=0;errors++;
+   $("feedback").textContent=timeout?"⏰ Tempo scaduto. Leggi la spiegazione: è lì che si impara.":"❌ Sbagliato. La spiegazione sotto vale più dei crediti.";
+   beep(180,.25,"sawtooth");
+   if(!errorQueue.includes(current))errorQueue.push(current);
+ }
+ $("explain").innerHTML="<strong>Spiegazione:</strong> "+current.why;
+ $("explain").classList.add("active");
+ jackpot=false;$("spinBtn").disabled=false;locked=false;hud();
+ if(answered>=30&&currentMode==="slot")showResults();
+}
+function review(){
+ if(errorQueue.length===0||locked)return;
+ jackpot=false;showQuestion(errorQueue[0],"review");
+}
+function showResults(){
+ const acc=answered?Math.round((slotCorrect/answered)*100):0;
+ $("results").innerHTML=`<h2>Risultati sessione</h2>
+ <p>Domande affrontate: <strong>${answered}/30</strong><br>
+ Risposte esatte totali: <strong>${correctTotal}</strong><br>
+ Errori registrati: <strong>${errors}</strong><br>
+ Precisione sulle domande slot: <strong>${acc}%</strong><br>
+ Livello: <strong>${level().cur.n}</strong><br>
+ Errori ancora da ripassare: <strong>${errorQueue.length}</strong></p>
+ <p>Prossima mossa da numeri uno: ripassa gli errori finché la spiegazione diventa automatica.</p>
+ <!-- Banner sponsor risultati: placeholder DISATTIVATO, nessuna pubblicità attiva. -->
+ <div data-sponsor-placeholder data-enabled="false" hidden aria-hidden="true">Pubblicità</div>`;
+ $("results").classList.add("active");$("results").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("spinBtn").addEventListener("click",spin);
+$("reviewBtn").addEventListener("click",review);
+$("resultsBtn").addEventListener("click",showResults);
+hud();
+</script>
 </body>
 </html>
-
