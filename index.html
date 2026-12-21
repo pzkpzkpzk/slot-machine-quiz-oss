@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Slot Machine Quiz OSS: 100 domande difficili di corsia con spiegazioni, classifica online facoltativa e premio premium settimanale. Nessun denaro in palio.">
-<title>Slot Machine Quiz OSS — 100 domande difficili</title>
+<meta name="description" content="Gira la Corsia — Quiz OSS a rulli: gira, rispondi, ripassa. 100 domande difficili con spiegazioni e classifica online facoltativa. Niente soldi, niente azzardo.">
+<title>Gira la Corsia — Quiz OSS a rulli</title>
 <style>
 :root{--bg:#0f172a;--panel:#1e293b;--panel2:#0b1224;--gold:#facc15;--gold2:#ca8a04;--accent:#38bdf8;--ok:#22c55e;--err:#ef4444;--text:#f8fafc;--muted:#cbd5e1;--line:#475569}
 *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -70,14 +70,14 @@ button{font:inherit}
 </head>
 <body>
 <main class="cabinet" aria-labelledby="title">
-  <h1 id="title">🎰 Slot Machine Quiz OSS</h1>
-  <p class="sub"><strong>Archivio 100 domande difficili</strong> di corsia: ogni partita ne pesca 20 random senza ripetizioni, con difficoltà crescente, 3 vite e timer, con spiegazione. Crediti solo virtuali di studio: niente soldi veri e niente gioco d’azzardo. A fine partita puoi entrare in classifica per il premio premium settimanale.</p>
+  <h1 id="title">🎰 Gira la Corsia</h1>
+  <p class="sub"><strong>Quiz OSS a rulli — gira, rispondi, ripassa.</strong> Archivio 100 domande difficili: ogni partita ne pesca 20 random senza ripetizioni, con difficoltà crescente, 3 vite, timer e spiegazioni. <strong>Niente soldi, niente azzardo:</strong> solo punti di studio. A fine partita puoi entrare in classifica.</p>
 
   <!-- Banner sponsor: placeholder DISATTIVATO. Se un domani verrà attivato, solo home/risultati, mai durante le domande, sempre con dicitura Pubblicità. -->
   <div data-sponsor-placeholder data-enabled="false" hidden aria-hidden="true">Pubblicità</div>
 
   <section class="hud" aria-label="Punteggio">
-    <div>Crediti studio<strong id="credits">100</strong></div>
+    <div>Punti di studio<strong id="credits">100</strong></div>
     <div>Serie<strong id="streak">0</strong></div>
     <div>Errori<strong id="errors">0</strong></div>
     <div>Domande<strong id="progress">0/20</strong></div><div>Vite<strong id="lives">❤️❤️❤️</strong></div>
@@ -92,7 +92,7 @@ button{font:inherit}
     <div class="reel" id="r1">🩺</div><div class="reel" id="r2">💊</div><div class="reel" id="r3">🏥</div>
   </div>
 
-  <button class="btn spin" id="spinBtn" type="button">Gira la slot · −10 crediti</button>
+  <button class="btn spin" id="spinBtn" type="button">Gira i rulli · −10 punti</button>
 
   <div class="controls">
     <label class="toggle"><input type="checkbox" id="timerToggle" checked> Timer difficile 45→25 secondi</label>
@@ -104,7 +104,7 @@ button{font:inherit}
     <div class="bar"><i id="timerBar"></i></div>
   </div>
 
-  <p class="feedback" id="feedback" role="status" aria-live="polite">Rullo con significato: categoria · sfida · aiuto. Tre simboli uguali fanno jackpot di studio.</p>
+  <p class="feedback" id="feedback" role="status" aria-live="polite">Rullo con significato: categoria · sfida · aiuto. Tre simboli uguali fanno il giro bonus di studio.</p>
 
   <section class="quiz" id="quizBox" aria-labelledby="qText">
     <div class="cat" id="qCat"></div>
@@ -306,7 +306,7 @@ function recordError(q){const e=store.errors[q.id]||{wrong:0,correctStreak:0};e.
 function recordCorrect(q){const e=store.errors[q.id];if(!e)return;e.correctStreak=(e.correctStreak||0)+1;if(e.correctStreak>=2)delete store.errors[q.id];else{const d=new Date();d.setDate(d.getDate()+7);e.due=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome"}).format(d)}saveStore()}
 function showQuestion(q,mode){
  current=q;currentMode=mode;locked=false;awaiting=true;$("spinBtn").disabled=true;markSeen(q);
- $("qCat").textContent=(mode==="slot"?`Fase ${sessionDone<5?"1 · Riscaldamento":sessionDone<10?"2 · Corsia":sessionDone<15?"3 · Killer":sessionDone<19?"4 · Leggenda":"5 · Jackpot finale"} · `:"")+q.cat+(mode==="review"?" · ripasso errori":mode==="daily"?" · sfida del giorno":"")+(jackpot&&mode==="slot"?" · JACKPOT ×2":"");
+ $("qCat").textContent=(mode==="slot"?`Fase ${sessionDone<5?"1 · Riscaldamento":sessionDone<10?"2 · Corsia":sessionDone<15?"3 · Killer":sessionDone<19?"4 · Leggenda":"5 · Giro finale"} · `:"")+q.cat+(mode==="review"?" · ripasso errori":mode==="daily"?" · sfida del giorno":"")+(jackpot&&mode==="slot"?" · GIRO BONUS ×2":"");
  $("qText").textContent=q.q;$("explain").className="explain";$("explain").textContent="";
  const opts=q.opts.map((text,i)=>({text,ok:i===q.ans}));
  const box=$("options");box.innerHTML="";
@@ -320,7 +320,7 @@ function showQuestion(q,mode){
 function spin(){
  if(locked||awaiting)return;
  if(gameOver||sessionQueue.length===0)buildSession();
- if(credits<10){credits+=50;$("feedback").textContent="Bonus studio +50 crediti virtuali. Nessun denaro coinvolto."}
+ if(credits<10){credits+=50;$("feedback").textContent="Bonus studio +50 punti di studio. Nessun denaro coinvolto."}
  if(sessionDone===0&&!sessionStartedAt)sessionStartedAt=Date.now();
  credits-=10;locked=true;$("spinBtn").disabled=true;$("quizBox").classList.remove("active");stopTimer();hud();
  const nextQ=sessionQueue[sessionQueue.length-1];
@@ -332,7 +332,7 @@ function spin(){
    reels.forEach(r=>r.textContent=SYMBOLS[Math.floor(Math.random()*SYMBOLS.length)]);
    beep(280+ticks*25,.05,"triangle");ticks++;
    if(ticks>=10){clearInterval(iv);reels.forEach(r=>r.classList.remove("spinning"));
-     if(jackpot){const s=iconOf(nextQ);reels.forEach(r=>r.textContent=s);credits+=50;$("feedback").textContent="🎉 JACKPOT di studio: +50 crediti virtuali e domanda con premio doppio!";beep(880,.18,"sine")}
+     if(jackpot){const s=iconOf(nextQ);reels.forEach(r=>r.textContent=s);credits+=50;$("feedback").textContent="🎉 GIRO BONUS di studio: +50 punti di studio e domanda con punti doppi!";beep(880,.18,"sine")}
      else{reels[0].textContent=iconOf(nextQ);reels[1].textContent=currentChallenge.icon;reels[2].textContent=currentAid.icon;
        $("feedback").textContent=`Rullo: ${areaOf(nextQ)} · ${currentChallenge.label} · ${currentAid.label}`;
        if(currentAid.kind==="shield")shield=Math.min(2,shield+1);
@@ -372,14 +372,14 @@ function answer(result,btn,timeout){
    let reward=currentMode==="review"?5:(25+level().cur.at)*combo;
    if(jackpot&&currentMode==="slot")reward*=2;
    credits+=reward;recordCorrect(current);
-   $("feedback").textContent=`✅ Esatto! +${reward} crediti studio.`+(streak===3?" Combo x2!":streak===5?" 🔥 Serie di corsia!":streak===10?" 🏆 Turno perfetto!":"");
+   $("feedback").textContent=`✅ Esatto! +${reward} punti di studio.`+(streak===3?" Combo x2!":streak===5?" 🔥 Serie di corsia!":streak===10?" 🏆 Turno perfetto!":"");
    beep(660,.12,"sine");setTimeout(()=>beep(880,.15,"sine"),120);
    if(currentMode==="review")errorQueue=errorQueue.filter(q=>q!==current);
  }else{
    errors++;recordError(current);
    if(result===2&&currentMode==="slot"){passes++;streak=0;combo=1;$("feedback").textContent="🤔 Passo onesto: niente vita persa, ma serie azzerata. Studia la spiegazione."}
    else if(shield>0&&currentMode==="slot"){shield--;$("feedback").textContent="❌ Sbagliato, ma 🛡️ Scudo errore salva serie e vita. Leggi la spiegazione."}
-   else{streak=0;combo=1;if(currentMode==="slot")lives--;$("feedback").textContent=(timeout?"⏰ Tempo scaduto.":"❌ Sbagliato.")+(currentMode==="slot"?` Vite rimaste: ${Math.max(0,lives)}.`:"")+" La spiegazione sotto vale più dei crediti."}
+   else{streak=0;combo=1;if(currentMode==="slot")lives--;$("feedback").textContent=(timeout?"⏰ Tempo scaduto.":"❌ Sbagliato.")+(currentMode==="slot"?` Vite rimaste: ${Math.max(0,lives)}.`:"")+" La spiegazione sotto vale più dei punti."}
    beep(180,.25,"sawtooth");
    if(!errorQueue.includes(current))errorQueue.push(current);
    if(currentAid&&currentAid.kind==="review"&&currentMode==="slot")errorQueue=[current,...errorQueue.filter(q=>q!==current)];
@@ -462,7 +462,7 @@ async function loadLeaderboard(){
 function updateLeaderboardPanel(){
  const complete=(sessionDone>=20||gameOver)&&sessionRanked;
  const score=leaderboardScore();
- $("leaderboardScore").innerHTML=complete?`Punteggio partita: <strong>${score}</strong> · Livello: <strong>${level().cur.n}</strong><br><span class="small">Punti fase 35/45/55/65 + 5 per la serie migliore; jackpot solo crediti studio, massimo 1100. Invio facoltativo, una volta per partita.</span>`:`Completa le 20 domande o chiudi la partita con le vite finite. Progresso: <strong>${sessionDone}/20</strong>.`;
+ $("leaderboardScore").innerHTML=complete?`Punteggio partita: <strong>${score}</strong> · Livello: <strong>${level().cur.n}</strong><br><span class="small">Punti fase 35/45/55/65 + 5 per la serie migliore; giro bonus solo punti di studio, massimo 1100. Invio facoltativo, una volta per partita.</span>`:`Completa le 20 domande o chiudi la partita con le vite finite. Progresso: <strong>${sessionDone}/20</strong>.`;
  $("submitScoreBtn").disabled=!complete||sessionSubmitted;
  $("submitScoreBtn").textContent=sessionSubmitted?"Punteggio già inviato":"Invia punteggio in classifica";
  $("leaderboardBox").classList.add("active");
@@ -497,7 +497,7 @@ async function submitLeaderboardScore(){
 function showResults(isDaily){
  const acc=answered?Math.round((slotCorrect/answered)*100):0;
  $("results").innerHTML=`<h2>${isDaily?"Sfida del giorno completata":"Risultati sessione"}</h2>
- <p>${isDaily?`Data: <strong>${todayRome()}</strong><br>Serie giorni: <strong>${store.dailyStreak||1}</strong><br>`:`Domande affrontate: <strong>${sessionDone}/20</strong><br>Precisione slot: <strong>${acc}%</strong><br>`}
+ <p>${isDaily?`Data: <strong>${todayRome()}</strong><br>Serie giorni: <strong>${store.dailyStreak||1}</strong><br>`:`Domande affrontate: <strong>${sessionDone}/20</strong><br>Precisione partita: <strong>${acc}%</strong><br>`}
  Risposte esatte totali: <strong>${correctTotal}</strong><br>
  Errori registrati: <strong>${errors}</strong><br>
  Livello: <strong>${level().cur.n}</strong><br>
